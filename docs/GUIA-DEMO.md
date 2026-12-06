@@ -21,32 +21,13 @@ Tiempo estimado: 20 a 30 minutos. Conviene mostrarlo primero en la computadora y
 | 13 | **Facturación** | Vista de lo que viene en la próxima etapa. | ARCA/AFIP |
 | 14 | **Celular** | Abrir el link en su celular: barra inferior, botón "+" grande y *Agregar a pantalla de inicio* para usarlo como app. | Uso en PC y celular |
 
-## Parte 2: Qué pedirle para terminar el sistema
+## Parte 2: Qué pedirle (solo lo que necesitamos para desarrollar)
 
-### A. Datos para arrancar (los carga ella o nos los pasa)
-1. **Cuentas**: nombre y saldo actual de cada una (efectivo, cada banco, Mercado Pago, otras billeteras, dólares).
-2. **Clientes**: nombre, CUIT y WhatsApp. Si existe, el Excel que usa hoy.
-3. **Abonos**: cuánto paga cada cliente por mes, qué día suele pagar y si el abono se actualiza (cada cuánto y cuánto).
-4. **Gastos fijos**: lista de lo que paga siempre, con monto, día de vencimiento y cómo aumenta cada uno (sigue igual, con la inflación o con un % fijo cada X meses).
-5. **Lo que le deben hoy**: lo que ya pagó por clientes y todavía no le devolvieron, con fecha y monto.
-6. **Su planilla actual** (si tiene), para importarla.
+Los datos del estudio (cuentas, saldos, clientes, abonos, gastos y deudas) y las preferencias (alertas, dólar, inflación, mensaje de WhatsApp, categorías) los carga y los configura ella desde el sistema. No los pedimos: son privados del estudio.
 
-### B. Decisiones de configuración
-7. ¿A los cuántos días de pagar algo por un cliente quiere el **aviso amarillo**? ¿Y el **rojo**? (hoy: 15 y 30 días)
-8. ¿Cuántos días antes de un vencimiento quiere que le **avise**? (hoy: 5 días)
-9. ¿Qué **dólar** usa para valuar: oficial, blue o MEP?
-10. ¿Qué **inflación mensual** quiere suponer para proyectar? (hoy: 2,5%)
-11. ¿Le sirve el **mensaje de WhatsApp** de reclamo así o lo quiere cambiar?
-12. ¿Las **categorías** de gastos le sirven? ¿Cuáles agrega o saca?
-
-### C. Para la versión final
-13. **Email** con el que va a entrar (para crear su usuario en la nube).
-14. **Logo y colores** del estudio.
-15. ¿Qué tipos de cosas suele pagar por los clientes (VEP, tasas, sellados, aportes…)? Sirve para dejarlas como opciones rápidas.
-16. ¿Quiere **avisos fuera de la app** (email o notificación en el celular) cuando algo pasa a rojo?
-17. **Facturación**: ¿qué tipo de facturas emite (A, B, C)? ¿Cuántos puntos de venta tiene? ¿Quiere facturar desde el sistema?
-
-### D. Preguntas abiertas para observar en la demo
-- ¿Qué fue lo primero que buscó? ¿Lo encontró fácil?
-- ¿Hay algún número que esperaba ver y no está?
-- ¿Algo le resultó confuso o le sobra?
+1. **Email para entrar al sistema**: para crearle el usuario en la nube.
+2. **Planilla actual**: si tiene una y quiere pasarla al sistema, solo necesitamos saber qué columnas tiene (sin datos), para armar un importador que use ella.
+3. **Avisos fuera de la app**: ¿quiere que le lleguen al email o al celular cuando algo pasa a rojo?
+4. **Facturación**: ¿qué tipo de facturas emite (A, B o C)? ¿Quiere facturar desde el sistema?
+5. **Imagen**: logo y colores del estudio (opcional).
+6. **Su opinión después de la demo**: qué le resultó confuso, qué le falta y qué le sobra.
