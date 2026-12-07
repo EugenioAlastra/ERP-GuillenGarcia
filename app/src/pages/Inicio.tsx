@@ -45,6 +45,8 @@ export const Inicio = () => {
         <p className="text-slate-500">Así están las finanzas del estudio hoy, {fmtDate(today())}.</p>
       </div>
 
+      <PrimerosPasos />
+
       {/* ---------- Los 4 números clave ---------- */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <Kpi
@@ -213,9 +215,9 @@ const Kpi = ({ icon: Icon, label, value, sub, tone, onClick }: { icon: typeof Wa
   <button onClick={onClick} className={clsx('rounded-2xl bg-gradient-to-br p-4 text-left shadow-sm transition hover:shadow-md active:scale-[.99] md:p-5', TONES[tone])}>
     <div className="mb-2 flex items-center gap-2 opacity-90">
       <Icon size={18} />
-      <span className="text-xs font-semibold uppercase tracking-wide md:text-sm md:normal-case md:tracking-normal">{label}</span>
+      <span className="truncate text-xs font-semibold uppercase tracking-wide md:text-sm md:normal-case md:tracking-normal">{label}</span>
     </div>
-    <p className="text-xl font-extrabold tabular-nums md:text-3xl">{money(value)}</p>
+    <p className="whitespace-nowrap text-xl font-extrabold tabular-nums md:text-2xl 2xl:text-3xl">{money(value)}</p>
     <p className="mt-1 truncate text-xs opacity-90 md:text-sm">{sub}</p>
   </button>
 )
@@ -274,6 +276,46 @@ export const DolarCard = () => {
           </li>
         </ul>
       )}
+    </Card>
+  )
+}
+
+const PrimerosPasos = () => {
+  const data = useData()
+  const [hidden, setHidden] = useState(() => localStorage.getItem('primeros-pasos-ok') === '1')
+  if (data.isDemo || hidden) return null
+  const steps = [
+    { done: data.accounts.some((a) => a.initialBalance !== 0) || data.accounts.length > 1, title: 'Cargá tus cuentas y su saldo de hoy', text: 'Efectivo, bancos, Mercado Pago, dólares…', go: () => navigate('cuentas') },
+    { done: data.rules.length > 0 || (data.invoices?.length ?? 0) > 0, title: 'Importá tu planilla de Excel', text: 'Comprobantes de ARCA y la grilla de gastos', go: () => navigate('importar') },
+    { done: data.settings.notifyDevice, title: 'Activá los avisos en este dispositivo', text: 'Para que te avise vencimientos y cobros', go: () => navigate('config') },
+    { done: !!data.settings.ownerName, title: 'Poné tu nombre y el del estudio', text: 'En Configuración', go: () => navigate('config') },
+  ]
+  if (steps.every((s) => s.done)) return null
+  return (
+    <Card className="border-teal-200 bg-teal-50/60 p-5">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="font-bold text-slate-900">🚀 Primeros pasos ({steps.filter((s) => s.done).length} de {steps.length})</h2>
+        <button
+          className="text-sm text-slate-500 hover:text-slate-800"
+          onClick={() => {
+            localStorage.setItem('primeros-pasos-ok', '1')
+            setHidden(true)
+          }}
+        >
+          Ocultar
+        </button>
+      </div>
+      <div className="grid gap-2 md:grid-cols-2">
+        {steps.map((s) => (
+          <button key={s.title} onClick={s.go} className={clsx('flex items-center gap-3 rounded-xl border bg-white p-3 text-left transition hover:border-teal-400', s.done ? 'border-emerald-200 opacity-70' : 'border-slate-200')}>
+            <CheckCircle2 className={s.done ? 'text-emerald-500' : 'text-slate-300'} size={24} />
+            <span>
+              <span className={clsx('block font-semibold', s.done && 'line-through')}>{s.title}</span>
+              <span className="block text-xs text-slate-500">{s.text}</span>
+            </span>
+          </button>
+        ))}
+      </div>
     </Card>
   )
 }

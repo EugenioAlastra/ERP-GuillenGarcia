@@ -18,6 +18,7 @@ import {
   Settings,
   TrendingUp,
   Users,
+  Upload,
   Wallet,
   X,
   type LucideIcon,
@@ -46,6 +47,7 @@ export const NAV: NavItem[] = [
   { route: 'clientes', label: 'Clientes', icon: Users, color: 'text-violet-600' },
   { route: 'reportes', label: 'Reportes', icon: BarChart3, color: 'text-cyan-600' },
   { route: 'facturacion', label: 'Facturación', icon: FileSpreadsheet, color: 'text-orange-500' },
+  { route: 'importar', label: 'Importar planilla', icon: Upload, color: 'text-emerald-600' },
   { route: 'config', label: 'Configuración', icon: Settings, color: 'text-slate-500' },
 ]
 

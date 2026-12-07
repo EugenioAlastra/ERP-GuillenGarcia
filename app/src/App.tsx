@@ -4,9 +4,10 @@ import { Layout } from './components/Layout'
 import { ModalHost } from './components/forms'
 import { Button, Field, Input, Toasts } from './components/ui'
 import { useRoute } from './router'
-import { useStore } from './store'
-import { cloudEnabled, getSession, loadCloud, saveCloud, signIn, supabase } from './lib/cloud'
+import { upgrade, useStore } from './store'
+import { cloudEnabled, getSession, loadCloud, saveCloud, signIn, signUp, supabase } from './lib/cloud'
 import { fetchUsdRates } from './lib/dolar'
+import { notifyAlerts } from './lib/notify'
 import { Inicio } from './pages/Inicio'
 import { MeDeben } from './pages/MeDeben'
 import { Recurrentes } from './pages/Recurrentes'
@@ -17,6 +18,7 @@ import { Clientes } from './pages/Clientes'
 import { Reportes } from './pages/Reportes'
 import { Facturacion } from './pages/Facturacion'
 import { Config } from './pages/Config'
+import { Importar } from './pages/Importar'
 
 type CloudStatus = 'local' | 'ok' | 'saving' | 'error'
 
@@ -30,6 +32,20 @@ export default function App() {
     const { data, setRates } = useStore.getState()
     const age = data.usdRatesFetchedAt ? Date.now() - new Date(data.usdRatesFetchedAt).getTime() : Infinity
     if (age > 3600_000) fetchUsdRates().then(setRates).catch(() => {})
+  }, [])
+
+  // Avisos en el dispositivo: al abrir, al volver a la app y cada 30 minutos
+  useEffect(() => {
+    const run = () => notifyAlerts(useStore.getState().data).catch(() => {})
+    const t0 = setTimeout(run, 2500)
+    const iv = setInterval(run, 30 * 60_000)
+    const vis = () => document.visibilityState === 'visible' && run()
+    document.addEventListener('visibilitychange', vis)
+    return () => {
+      clearTimeout(t0)
+      clearInterval(iv)
+      document.removeEventListener('visibilitychange', vis)
+    }
   }, [])
 
   // Sesión en la nube
@@ -47,9 +63,15 @@ export default function App() {
     let unsub = () => {}
     ;(async () => {
       try {
+        // Si en este dispositivo había datos de otra cuenta, no se mezclan
+        const uid = (await getSession())?.user.id ?? ''
+        if (localStorage.getItem('erp-user') !== uid) {
+          useStore.getState().loadDemo()
+          localStorage.setItem('erp-user', uid)
+        }
         const remote = await loadCloud()
         const local = useStore.getState().data
-        if (remote && (local.isDemo || remote.data.updatedAt > local.updatedAt)) useStore.getState().replaceAll(remote.data)
+        if (remote && (local.isDemo || remote.data.updatedAt > local.updatedAt)) useStore.getState().replaceAll(upgrade(remote.data))
         else await saveCloud(local)
         setCloud('ok')
       } catch {
@@ -102,6 +124,8 @@ export default function App() {
         return <Facturacion />
       case 'config':
         return <Config />
+      case 'importar':
+        return <Importar />
       default:
         return <Inicio />
     }
@@ -119,9 +143,11 @@ export default function App() {
 }
 
 const Login = () => {
+  const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
   return (
     <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-teal-700 to-teal-900 p-4">
@@ -131,8 +157,13 @@ const Login = () => {
           e.preventDefault()
           setLoading(true)
           setError('')
+          setInfo('')
           try {
-            await signIn(email, password)
+            if (mode === 'login') await signIn(email, password)
+            else {
+              const r = await signUp(email, password)
+              if (r.needsConfirmation) setInfo('¡Cuenta creada! Te mandamos un email para confirmarla. Después ingresá acá.')
+            }
           } catch (err) {
             setError((err as Error).message)
           } finally {
@@ -144,18 +175,30 @@ const Login = () => {
           <Lock size={26} />
         </span>
         <h1 className="text-2xl font-bold text-slate-900">Finanzas del Estudio</h1>
-        <p className="mb-6 text-slate-500">Ingresá para ver tus números</p>
+        <p className="mb-6 text-slate-500">{mode === 'login' ? 'Ingresá para ver tus números' : 'Creá tu cuenta con cualquier email'}</p>
         <div className="space-y-4">
           <Field label="Email">
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
           </Field>
-          <Field label="Contraseña">
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          <Field label="Contraseña" hint={mode === 'signup' ? 'Mínimo 6 caracteres' : undefined}>
+            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={6} required />
           </Field>
           {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}
+          {info && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">{info}</p>}
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
-            {loading ? <Loader2 className="animate-spin" size={20} /> : 'Ingresar'}
+            {loading ? <Loader2 className="animate-spin" size={20} /> : mode === 'login' ? 'Ingresar' : 'Crear cuenta'}
           </Button>
+          <button
+            type="button"
+            className="w-full text-center text-sm font-semibold text-teal-700"
+            onClick={() => {
+              setMode(mode === 'login' ? 'signup' : 'login')
+              setError('')
+              setInfo('')
+            }}
+          >
+            {mode === 'login' ? '¿Primera vez? Creá tu cuenta' : 'Ya tengo cuenta: ingresar'}
+          </button>
         </div>
       </form>
     </div>

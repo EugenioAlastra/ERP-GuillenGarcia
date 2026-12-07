@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Cloud, Database, Download, LogOut, Plus, RotateCcw, Settings, Sparkles, Tags, Upload } from 'lucide-react'
+import { Bell, Cloud, Database, Download, FileUp, LogOut, Plus, RotateCcw, Settings, Sparkles, Tags, Upload } from 'lucide-react'
+import { navigate } from '../router'
+import { notificationsSupported, permission, requestPermission, testNotification } from '../lib/notify'
 import { useData, useStore } from '../store'
-import { Button, Card, CatIcon, Field, Input, PageHeader, Select, Textarea, toast } from '../components/ui'
+import { Button, Card, CatIcon, Field, Input, PageHeader, Select, Textarea, Toggle, toast } from '../components/ui'
 import { openModal } from '../components/forms'
 import { RATE_LABEL } from '../lib/dolar'
 import { downloadJSON } from '../lib/export'
@@ -98,6 +100,8 @@ export const Config = () => {
         </Field>
       </Card>
 
+      <NotificationsCard />
+
       <Card className="p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-bold">
@@ -134,6 +138,9 @@ export const Config = () => {
           {cloudEnabled ? '✅ Tus datos se guardan en la nube y se hace una copia de seguridad automática por día.' : '⚠️ Por ahora los datos se guardan en este navegador. Descargá una copia de vez en cuando.'}
         </p>
         <div className="flex flex-wrap gap-2">
+          <Button icon={FileUp} onClick={() => navigate('importar')}>
+            Importar planilla de Excel
+          </Button>
           <Button variant="secondary" icon={Download} onClick={() => downloadJSON(`copia-finanzas-${new Date().toISOString().slice(0, 10)}`, data)}>
             Descargar copia
           </Button>
@@ -219,5 +226,49 @@ const CloudBackups = () => {
         {list.length === 0 && <li className="px-3 py-2 text-slate-500">Todavía no hay copias.</li>}
       </ul>
     </div>
+  )
+}
+
+const NotificationsCard = () => {
+  const data = useData()
+  const update = useStore((s) => s.update)
+  const [perm, setPerm] = useState(permission())
+  const on = data.settings.notifyDevice && perm === 'granted'
+  const setOn = async (v: boolean) => {
+    if (v && perm !== 'granted') {
+      const p = await requestPermission()
+      setPerm(p)
+      if (p !== 'granted') {
+        toast('El dispositivo no dio permiso para avisos. Revisá la configuración del navegador.', 'error')
+        return
+      }
+    }
+    update((d) => {
+      d.settings.notifyDevice = v
+    })
+    if (v) toast('Avisos activados en este dispositivo')
+  }
+  return (
+    <Card className="p-5">
+      <h2 className="mb-1 flex items-center gap-2 text-lg font-bold">
+        <Bell size={20} /> Avisos en este dispositivo
+      </h2>
+      <p className="mb-4 text-sm text-slate-500">
+        Te llega una notificación cuando algo vence o un cliente pasa a amarillo o rojo. Activalo en cada dispositivo (computadora y celular). En el celular, primero agregá la app a la pantalla de inicio.
+      </p>
+      {!notificationsSupported() ? (
+        <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">Este navegador no permite avisos. En iPhone: abrí la app desde la pantalla de inicio.</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-4">
+          <Toggle checked={on} onChange={setOn} label={on ? 'Avisos activados' : 'Activar avisos'} />
+          {on && (
+            <Button size="sm" variant="secondary" onClick={() => testNotification()}>
+              Probar un aviso
+            </Button>
+          )}
+          {perm === 'denied' && <span className="text-sm text-red-600">El permiso está bloqueado en el navegador.</span>}
+        </div>
+      )}
+    </Card>
   )
 }

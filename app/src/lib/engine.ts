@@ -87,31 +87,48 @@ export const occursIn = (rule: RecurringRule, m: MonthKey) => {
   return diffMonths(rule.startMonth, m) % step === 0
 }
 
+/** Monto y mes base vigentes para un mes, teniendo en cuenta los cambios de precio programados */
+const baseFor = (rule: RecurringRule, m: MonthKey) => {
+  let amount = rule.amount
+  let base = rule.baseMonth || rule.startMonth
+  for (const st of [...(rule.priceSteps ?? [])].sort((a, b) => a.from.localeCompare(b.from))) {
+    if (st.from <= m && st.from >= base) {
+      amount = st.amount
+      base = st.from
+    }
+  }
+  return { amount, base }
+}
+
 export const ruleAmountFor = (rule: RecurringRule, m: MonthKey, settings: Settings) => {
-  const d = diffMonths(rule.baseMonth || rule.startMonth, m)
-  if (d <= 0) return rule.amount
+  const { amount, base } = baseFor(rule, m)
+  const d = diffMonths(base, m)
+  if (d <= 0) return amount
   const inc = rule.increase
   if (inc.mode === 'propio' && inc.pct && inc.everyMonths > 0) {
     const steps = Math.floor(d / inc.everyMonths)
-    return round2(rule.amount * Math.pow(1 + inc.pct / 100, steps))
+    return round2(amount * Math.pow(1 + inc.pct / 100, steps))
   }
   if (inc.mode === 'general') {
     // Solo se ajusta hacia el futuro: desde el mes actual en adelante
-    const fromNow = diffMonths(maxMonth(rule.baseMonth || rule.startMonth, currentMonth()), m)
-    if (fromNow <= 0) return rule.amount
-    return round2(rule.amount * Math.pow(1 + settings.inflationMonthlyPct / 100, fromNow))
+    const fromNow = diffMonths(maxMonth(base, currentMonth()), m)
+    if (fromNow <= 0) return amount
+    return round2(amount * Math.pow(1 + settings.inflationMonthlyPct / 100, fromNow))
   }
-  return rule.amount
+  return amount
 }
 
 export const nextIncreaseMonth = (rule: RecurringRule): MonthKey | undefined => {
-  const inc = rule.increase
-  if (inc.mode !== 'propio' || !inc.everyMonths) return undefined
-  const base = rule.baseMonth || rule.startMonth
   const cm = currentMonth()
-  let m = addMonths(base, inc.everyMonths)
-  while (m <= cm) m = addMonths(m, inc.everyMonths)
-  return m
+  const candidates: MonthKey[] = (rule.priceSteps ?? []).map((s) => s.from).filter((f) => f > cm)
+  const inc = rule.increase
+  if (inc.mode === 'propio' && inc.everyMonths) {
+    const { base } = baseFor(rule, cm)
+    let m = addMonths(base, inc.everyMonths)
+    while (m <= cm) m = addMonths(m, inc.everyMonths)
+    candidates.push(m)
+  }
+  return candidates.sort()[0]
 }
 
 const maxMonth = (a: MonthKey, b: MonthKey) => (a > b ? a : b)
@@ -124,7 +141,8 @@ export interface Occurrence {
   month: MonthKey
   dueDate: DateStr
   amount: number
-  status: 'pendiente' | 'hecho' | 'omitido'
+  status: 'pendiente' | 'hecho' | 'omitido' | 'facturado'
+  receivableId?: string
   paidAmount?: number
   paidDate?: DateStr
   movementId?: string
@@ -167,6 +185,7 @@ export const occurrencesInRange = (
         paidAmount: s?.amount,
         paidDate: s?.date,
         movementId: s?.movementId,
+        receivableId: s?.receivableId,
         alert,
         daysToDue,
       })
@@ -354,16 +373,19 @@ export const project = (data: AppData, opts: ProjectionOptions): ProjectionMonth
         source: scenarioIds.has(o.rule.id) ? 'escenario' : isOverdue ? 'atrasado' : 'fijo',
       })
     }
-    if (opts.includeDebts && i === Math.min(1, opts.months - 1)) {
-      const recv = data.receivables.filter((r) => receivableBalance(r) > 0)
-      for (const r of recv) {
-        lines.push({
-          label: `Cobro: ${r.description}`,
-          kind: 'ingreso',
-          amount: toARS(receivableBalance(r), r.currency, rate),
-          source: 'deuda',
-        })
-      }
+    // Lo facturado/pagado por clientes hace poco se espera cobrar este mes;
+    // lo atrasado solo si se pide suponer que se cobra (el mes siguiente).
+    const recv = data.receivables.filter((r) => receivableBalance(r) > 0)
+    for (const r of recv) {
+      const recent = daysBetween(r.date, today()) < (r.alertDays ?? settings.defaultAlertDays)
+      const target = recent ? 0 : opts.includeDebts ? Math.min(1, opts.months - 1) : -1
+      if (target !== i) continue
+      lines.push({
+        label: `${recent ? 'A cobrar' : 'Cobro atrasado'}: ${r.description}`,
+        kind: 'ingreso',
+        amount: toARS(receivableBalance(r), r.currency, rate),
+        source: 'deuda',
+      })
     }
     const incomes = sum(lines.filter((l) => l.kind === 'ingreso').map((l) => l.amount))
     const expenses = sum(lines.filter((l) => l.kind === 'gasto').map((l) => l.amount))

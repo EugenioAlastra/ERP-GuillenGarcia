@@ -74,6 +74,11 @@ export interface IncreaseRule {
   everyMonths: number // cada cuántos meses aumenta (modo propio)
 }
 
+export interface PriceStep {
+  from: MonthKey
+  amount: number
+}
+
 // Ingreso o gasto que se repite (abono de cliente, alquiler, sueldo…)
 export interface RecurringRule {
   id: string
@@ -91,6 +96,7 @@ export interface RecurringRule {
   baseMonth: MonthKey // desde cuándo rige "amount"
   increase: IncreaseRule
   alertDaysBefore: number // avisar X días antes del vencimiento
+  priceSteps?: PriceStep[] // cambios de precio ya conocidos (ej: desde enero pasa a $X)
   active: boolean
   notes?: string
 }
@@ -98,7 +104,8 @@ export interface RecurringRule {
 // Registro de que una ocurrencia (regla + mes) ya se pagó/cobró o se salteó
 export interface Settlement {
   occurrenceId: string // `${ruleId}:${month}`
-  status: 'hecho' | 'omitido'
+  status: 'hecho' | 'omitido' | 'facturado'
+  receivableId?: string // si se facturó, la deuda que generó
   movementId?: string
   amount?: number
   date: DateStr
@@ -129,6 +136,18 @@ export interface Receivable {
   urgentDays?: number // urgente (rojo) a los Y días
   payments: ReceivablePayment[]
   notes?: string
+  invoice?: Invoice // si viene de un comprobante de ARCA
+  categoryId?: string // categoría con la que entra el cobro
+}
+
+export interface Invoice {
+  tipo: string // '1 - Factura A'
+  puntoVenta: number
+  numero: number
+  cuit: string
+  neto: number
+  iva: number
+  total: number
 }
 
 export interface Scenario {
@@ -159,6 +178,7 @@ export interface Settings {
   defaultExpenseAlertDays: number // gastos: avisar X días antes
   trackingStartMonth: MonthKey // desde cuándo se controlan los fijos
   whatsappTemplate: string
+  notifyDevice: boolean // avisos en el celular/computadora
 }
 
 export interface AppData {
@@ -174,6 +194,15 @@ export interface AppData {
   settings: Settings
   usdRates: UsdRate[]
   usdRatesFetchedAt?: string
+  invoices?: StoredInvoice[] // comprobantes emitidos importados de ARCA
   isDemo?: boolean
   updatedAt: string
+}
+
+export interface StoredInvoice extends Invoice {
+  id: string
+  date: DateStr
+  clientId?: string
+  name: string
+  receivableId?: string
 }

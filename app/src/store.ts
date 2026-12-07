@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AppData, Movement, Receivable, RecurringRule, UsdRate } from './lib/types'
-import { DATA_VERSION, SYS, demoData, emptyData } from './lib/defaults'
+import { DATA_VERSION, SYS, defaultCategories, defaultSettings, demoData, emptyData } from './lib/defaults'
 import { occurrenceId } from './lib/engine'
 import { round2, today, uid } from './lib/utils'
 
@@ -25,6 +25,13 @@ interface Store {
   payReceivable: (receivableId: string, p: { amount: number; date: string; accountId: string }) => void
   deleteReceivable: (id: string) => void
   deleteReceivablePayment: (receivableId: string, paymentId: string) => void
+}
+
+/** Completa campos nuevos en datos guardados con versiones anteriores */
+export const upgrade = (d: AppData): AppData => {
+  const cats = [...d.categories]
+  for (const c of defaultCategories()) if (c.system && !cats.some((x) => x.id === c.id)) cats.push(c)
+  return { ...d, version: DATA_VERSION, invoices: d.invoices ?? [], categories: cats, settings: { ...defaultSettings(), ...d.settings } }
 }
 
 const touch = (d: AppData) => {
@@ -138,7 +145,7 @@ export const useStore = create<Store>()(
               type: 'ingreso',
               accountId: p.accountId,
               amount: round2(p.amount),
-              categoryId: r.kind === 'reintegro' ? SYS.reintegros : r.kind === 'honorario' ? SYS.honorarios : SYS.otrosIngresos,
+              categoryId: r.categoryId ?? (r.kind === 'reintegro' ? SYS.reintegros : r.kind === 'honorario' ? SYS.honorarios : SYS.otrosIngresos),
               clientId: r.clientId,
               description: `Cobro: ${r.description}`,
               receivableId: r.id,
@@ -166,6 +173,12 @@ export const useStore = create<Store>()(
       name: 'erp-finanzas',
       version: DATA_VERSION,
       partialize: (s) => ({ data: s.data }),
+      migrate: (persisted, version) => {
+        const p = persisted as { data: AppData }
+        if (!p?.data) return { data: demoData() } as never
+        if (p.data.isDemo && version < DATA_VERSION) return { data: demoData() } as never
+        return { data: upgrade(p.data) } as never
+      },
     },
   ),
 )

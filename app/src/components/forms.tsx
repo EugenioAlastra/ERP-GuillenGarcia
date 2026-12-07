@@ -461,6 +461,44 @@ const RuleForm = ({ spec, onClose }: { spec: { kind: CategoryKind; id?: string; 
                 </Field>
               </div>
             )}
+            <div className="mt-4 border-t border-slate-200 pt-3">
+              <p className="mb-1 text-sm font-bold text-slate-700">📅 Aumentos que ya conozco</p>
+              <p className="mb-2 text-xs text-slate-500">Ej: “desde enero el alquiler pasa a $ 1.000.000”. Desde ese mes el monto pasa a ser ese.</p>
+              <div className="space-y-2">
+                {(r.priceSteps ?? []).map((st, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="text-sm text-slate-500">Desde</span>
+                    <Input
+                      type="month"
+                      value={st.from}
+                      className="w-40 py-2"
+                      onChange={(e) => set({ priceSteps: (r.priceSteps ?? []).map((x, j) => (j === i ? { ...x, from: e.target.value } : x)) })}
+                    />
+                    <span className="text-sm text-slate-500">pasa a</span>
+                    <div className="flex-1">
+                      <MoneyInput value={st.amount} currency={r.currency} onChange={(v) => set({ priceSteps: (r.priceSteps ?? []).map((x, j) => (j === i ? { ...x, amount: v } : x)) })} />
+                    </div>
+                    <button type="button" className="p-2 text-slate-400 hover:text-red-600" onClick={() => set({ priceSteps: (r.priceSteps ?? []).filter((_, j) => j !== i) })} aria-label="Quitar">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                className="mt-2"
+                onClick={() => {
+                  const cm = currentMonth()
+                  const [y, m] = cm.split('-').map(Number)
+                  const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
+                  set({ priceSteps: [...(r.priceSteps ?? []), { from: next, amount: r.amount }] })
+                }}
+              >
+                + Agregar aumento
+              </Button>
+            </div>
             <div className="mt-3 grid grid-cols-4 gap-2 text-center">
               {preview.map((p) => (
                 <div key={p.n} className="rounded-xl bg-white p-2">

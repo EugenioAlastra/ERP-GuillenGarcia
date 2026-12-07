@@ -165,7 +165,7 @@ const DoneRow = ({ o }: { o: Occurrence }) => {
   const undo = useStore((s) => s.undoOccurrence)
   return (
     <li className="flex items-center gap-3 px-4 py-3 text-sm">
-      <LevelBadge level={o.status === 'hecho' ? 'hecho' : 'ok'} label={o.status === 'hecho' ? (o.rule.kind === 'ingreso' ? 'Cobrado' : 'Pagado') : 'Salteado'} />
+      <LevelBadge level={o.status === 'hecho' ? 'hecho' : o.status === 'facturado' ? 'pendiente' : 'ok'} label={o.status === 'hecho' ? (o.rule.kind === 'ingreso' ? 'Cobrado' : 'Pagado') : o.status === 'facturado' ? 'Facturado' : 'Salteado'} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold text-slate-800">{o.rule.name}</p>
         <p className="text-xs text-slate-500">

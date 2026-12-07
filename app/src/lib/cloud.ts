@@ -21,6 +21,13 @@ export const signIn = async (email: string, password: string) => {
   if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Email o contraseña incorrectos' : error.message)
 }
 
+export const signUp = async (email: string, password: string) => {
+  if (!supabase) throw new Error('Nube no configurada')
+  const { data, error } = await supabase.auth.signUp({ email, password })
+  if (error) throw new Error(error.message.includes('already') ? 'Ese email ya tiene cuenta: ingresá con tu contraseña' : error.message.includes('Password') ? 'La contraseña debe tener al menos 6 caracteres' : error.message)
+  return { needsConfirmation: !data.session }
+}
+
 export const signOut = async () => {
   await supabase?.auth.signOut()
 }

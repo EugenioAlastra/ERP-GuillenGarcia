@@ -12,6 +12,7 @@ export type Route =
   | 'reportes'
   | 'facturacion'
   | 'config'
+  | 'importar'
 
 const read = (): { route: Route; param?: string } => {
   const [r, param] = window.location.hash.replace(/^#\/?/, '').split('/')
