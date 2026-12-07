@@ -1,5 +1,9 @@
 # Guía para la demo con la dueña del estudio
 
+**Link de la demo:** https://finanzas-estudio-demo.netlify.app
+
+> Por ahora los datos se guardan en el navegador de cada dispositivo (la computadora y el celular no se sincronizan todavía). Cuando se active la nube, se sincronizan y se hace una copia diaria.
+
 Tiempo estimado: 20 a 30 minutos. Conviene mostrarlo primero en la computadora y después en el celular. El sistema arranca con **datos de ejemplo** (clientes y montos inventados) para que se entienda sin cargar nada.
 
 ## Parte 1: Recorrido (cada paso responde a algo que ella pidió)
@@ -18,8 +22,10 @@ Tiempo estimado: 20 a 30 minutos. Conviene mostrarlo primero en la computadora y
 | 10 | **Proyección** | Cambiar entre 3 meses, 1 año y 3 años y entre mensual y anual. Mover la barra de inflación. Ver *Tabla* y *Por categoría*. | "proyectar para el futuro" |
 | 11 | **Proyección → Escenarios** | Activar "Contratar un/a asistente" y después "Perder el cliente más grande": la línea gris muestra cómo sería sin el escenario. | Escenarios |
 | 12 | **Reportes** | Descargar la "Planilla completa" en Excel y el "Resumen mensual" en PDF. | "alguna planilla armada" |
-| 13 | **Facturación** | Vista de lo que viene en la próxima etapa. | ARCA/AFIP |
-| 14 | **Celular** | Abrir el link en su celular: barra inferior, botón "+" grande y *Agregar a pantalla de inicio* para usarlo como app. | Uso en PC y celular |
+| 13 | **Importar planilla** | Subir el Excel de "Mis Comprobantes" de ARCA y la grilla de gastos: crea clientes, facturas pendientes de cobro, abonos y gastos fijos con sus aumentos ya conocidos. | "alguna planilla armada" |
+| 14 | **Facturación** | Comprobantes por mes con neto, IVA débito y estado de cobro. La emisión desde el sistema es la próxima etapa. | ARCA/AFIP |
+| 15 | **Configuración → Avisos** | Activar los avisos en el dispositivo y tocar "Probar un aviso". | "que salte" |
+| 16 | **Celular** | Abrir el link en su celular: barra inferior, botón "+" grande y *Agregar a pantalla de inicio* para usarlo como app. | Uso en PC y celular |
 
 ## Parte 2: Qué pedirle (solo lo que necesitamos para desarrollar)
 
