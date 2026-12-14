@@ -119,7 +119,7 @@ export const Config = () => {
                 {data.categories
                   .filter((c) => c.kind === k)
                   .map((c) => (
-                    <button key={c.id} onClick={() => openModal({ type: 'category', id: c.id })} className="flex items-center gap-2 rounded-xl border border-slate-200 py-1 pl-1 pr-3 text-sm hover:border-teal-400">
+                    <button key={c.id} onClick={() => openModal({ type: 'category', id: c.id })} className="flex items-center gap-2 rounded-xl border border-slate-200 py-1 pl-1 pr-3 text-sm hover:border-brand-400">
                       <CatIcon icon={c.icon} color={c.color} size={14} />
                       {c.name}
                     </button>

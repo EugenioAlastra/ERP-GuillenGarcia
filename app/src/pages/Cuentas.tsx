@@ -31,7 +31,7 @@ export const Cuentas = () => {
       />
 
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <div className="rounded-3xl bg-gradient-to-br from-teal-600 to-teal-800 p-6 text-white shadow-lg lg:col-span-2">
+        <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-white shadow-lg lg:col-span-2">
           <p className="text-sm font-semibold opacity-80">Total que tengo (en pesos)</p>
           <p className="mt-1 text-4xl font-extrabold tabular-nums md:text-5xl">{money(liq.totalARS)}</p>
           <div className="mt-4 flex flex-wrap gap-6 text-sm">
@@ -82,7 +82,7 @@ export const Cuentas = () => {
         })}
         <button
           onClick={() => openModal({ type: 'account' })}
-          className="flex min-h-[170px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 transition hover:border-teal-400 hover:text-teal-700"
+          className="flex min-h-[170px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 transition hover:border-brand-400 hover:text-brand-700"
         >
           <Plus size={28} />
           <span className="font-semibold">Agregar cuenta</span>

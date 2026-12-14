@@ -31,7 +31,9 @@ interface Store {
 export const upgrade = (d: AppData): AppData => {
   const cats = [...d.categories]
   for (const c of defaultCategories()) if (c.system && !cats.some((x) => x.id === c.id)) cats.push(c)
-  return { ...d, version: DATA_VERSION, invoices: d.invoices ?? [], categories: cats, settings: { ...defaultSettings(), ...d.settings } }
+  const settings = { ...defaultSettings(), ...d.settings }
+  if (/^Estudio Contable( \(demo\))?$/.test(settings.studioName)) settings.studioName = defaultSettings().studioName
+  return { ...d, version: DATA_VERSION, invoices: d.invoices ?? [], categories: cats, settings }
 }
 
 const touch = (d: AppData) => {

@@ -855,7 +855,7 @@ const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
 ]
 export const accountTypeLabel = (t: AccountType) => ACCOUNT_TYPES.find((x) => x.value === t)?.label ?? t
 
-const COLORS = ['#0f766e', '#16a34a', '#0284c7', '#0ea5e9', '#4f46e5', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#ca8a04', '#475569']
+const COLORS = ['#0d273c', '#0f766e', '#16a34a', '#0284c7', '#0ea5e9', '#4f46e5', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#ca8a04', '#475569']
 
 const AccountForm = ({ id, onClose }: { id?: string; onClose: () => void }) => {
   const data = useData()

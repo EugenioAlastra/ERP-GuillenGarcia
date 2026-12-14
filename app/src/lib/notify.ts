@@ -15,7 +15,7 @@ export const requestPermission = async () => {
 
 const show = async (title: string, body: string, url: string, tag: string) => {
   const reg = await navigator.serviceWorker?.getRegistration()
-  const opts = { body, tag, icon: '/favicon.svg', badge: '/favicon.svg', data: { url } }
+  const opts = { body, tag, icon: '/icon-192.png', badge: '/icon-192.png', data: { url } }
   if (reg) await reg.showNotification(title, opts)
   else new Notification(title, opts)
 }

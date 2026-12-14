@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Lock } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { Brand } from './components/Logo'
 import { Layout } from './components/Layout'
 import { ModalHost } from './components/forms'
 import { Button, Field, Input, Toasts } from './components/ui'
@@ -97,7 +98,7 @@ export default function App() {
   if (auth === 'checking')
     return (
       <div className="flex min-h-dvh items-center justify-center bg-slate-50">
-        <Loader2 className="animate-spin text-teal-700" size={36} />
+        <Loader2 className="animate-spin text-brand-700" size={36} />
       </div>
     )
   if (auth === 'login') return <Login />
@@ -150,7 +151,7 @@ const Login = () => {
   const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-teal-700 to-teal-900 p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-brand-700 to-brand-900 p-4">
       <form
         className="w-full max-w-sm rounded-3xl bg-white p-7 shadow-2xl"
         onSubmit={async (e) => {
@@ -171,11 +172,10 @@ const Login = () => {
           }
         }}
       >
-        <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-700 text-white">
-          <Lock size={26} />
-        </span>
-        <h1 className="text-2xl font-bold text-slate-900">Finanzas del Estudio</h1>
-        <p className="mb-6 text-slate-500">{mode === 'login' ? 'Ingresá para ver tus números' : 'Creá tu cuenta con cualquier email'}</p>
+        <div className="mb-5">
+          <Brand name="Guillén García" sub="Finanzas del estudio" size="lg" />
+        </div>
+        <p className="mb-6 text-center text-slate-500">{mode === 'login' ? 'Ingresá para ver tus números' : 'Creá tu cuenta con cualquier email'}</p>
         <div className="space-y-4">
           <Field label="Email">
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
@@ -190,7 +190,7 @@ const Login = () => {
           </Button>
           <button
             type="button"
-            className="w-full text-center text-sm font-semibold text-teal-700"
+            className="w-full text-center text-sm font-semibold text-brand-700"
             onClick={() => {
               setMode(mode === 'login' ? 'signup' : 'login')
               setError('')

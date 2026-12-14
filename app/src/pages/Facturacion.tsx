@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import clsx from 'clsx'
-import { FileDown, FileSpreadsheet, Mail, ReceiptText, Sheet, ShieldCheck, Upload } from 'lucide-react'
+import { FileDown, FileSpreadsheet, ReceiptText, Sheet, Upload } from 'lucide-react'
 import { useData } from '../store'
 import { shortTipo } from '../lib/importer'
 import { receivableBalance } from '../lib/engine'
@@ -8,12 +8,6 @@ import { fmtDate, money, monthName, monthOf, sum } from '../lib/utils'
 import { Button, Card, EmptyState, LevelBadge, PageHeader, Select } from '../components/ui'
 import { navigate } from '../router'
 import { exportExcel, exportPDF } from '../lib/export'
-
-const NEXT = [
-  { icon: ReceiptText, title: 'Emitir facturas desde acá', text: 'Factura A, B, FCE MiPyME y notas de crédito con ARCA, sin entrar a la web.' },
-  { icon: Mail, title: 'Enviar al cliente', text: 'La factura en PDF por WhatsApp o email con un botón.' },
-  { icon: ShieldCheck, title: 'Certificado y punto de venta', text: 'Configuración del certificado digital del estudio.' },
-]
 
 const isCredit = (tipo: string) => /nota de cr|^nc/i.test(tipo)
 
@@ -40,7 +34,7 @@ export const Facturacion = () => {
   return (
     <div>
       <PageHeader
-        title="Facturación"
+        title="Comprobantes"
         subtitle="Comprobantes emitidos, IVA del mes y estado de cobro"
         icon={FileSpreadsheet}
         actions={
@@ -99,7 +93,7 @@ export const Facturacion = () => {
           <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label="Neto facturado" value={money(neto)} cls="bg-emerald-50 text-emerald-700" />
             <Tile label="IVA débito (a pagar)" value={money(iva)} cls="bg-red-50 text-red-700" />
-            <Tile label="Total facturado" value={money(total)} cls="bg-slate-900 text-white" />
+            <Tile label="Total facturado" value={money(total)} cls="bg-brand-700 text-white" />
             <Tile
               label="Falta cobrar"
               value={money(sum(list.map((i) => data.receivables.find((r) => r.id === i.receivableId)).filter(Boolean).map((r) => receivableBalance(r!))))}
@@ -152,20 +146,6 @@ export const Facturacion = () => {
         </>
       )}
 
-      <div className="mt-8">
-        <p className="mb-3 flex items-center gap-2 font-bold text-slate-800">
-          <span className="rounded-full bg-orange-500 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">Próximamente</span> Facturación electrónica integrada con ARCA
-        </p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {NEXT.map((f) => (
-            <Card key={f.title} className="p-4 opacity-80">
-              <f.icon className="mb-2 text-orange-500" size={24} />
-              <p className="font-bold text-slate-900">{f.title}</p>
-              <p className="mt-1 text-sm text-slate-500">{f.text}</p>
-            </Card>
-          ))}
-        </div>
-      </div>
     </div>
   )
 }

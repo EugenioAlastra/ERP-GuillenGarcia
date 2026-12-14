@@ -132,7 +132,19 @@ export const parseWorkbook = async (file: File, data: AppData): Promise<ParsedFi
   return { invoices: uniq.sort((a, b) => a.date.localeCompare(b.date)), matrix: [...matrixMap.values()], sheets: wb.SheetNames }
 }
 
-const findCol = (header: string[], ...needles: string[]) => header.findIndex((h) => needles.some((n) => h === n || h.includes(n)))
+// Busca por orden de prioridad: primero coincidencia exacta, después "contiene".
+// Así "Total IVA" gana sobre "IVA 21%" y "Neto Gravado Total" sobre "Neto Grav. IVA 21%".
+const findCol = (header: string[], ...needles: string[]) => {
+  for (const n of needles) {
+    const i = header.indexOf(n)
+    if (i >= 0) return i
+  }
+  for (const n of needles) {
+    const i = header.findIndex((h) => h.includes(n))
+    if (i >= 0) return i
+  }
+  return -1
+}
 
 const parseInvoices = (rows: Row[], sheet: string, out: ParsedInvoice[]) => {
   for (let r = 0; r < rows.length; r++) {
@@ -142,11 +154,13 @@ const parseInvoices = (rows: Row[], sheet: string, out: ParsedInvoice[]) => {
     if (cName < 0 || cTotal < 0) continue
     const cDate = findCol(header, 'fecha de emision', 'fecha')
     const cTipo = findCol(header, 'tipo de comprobante', 'tipo')
+    const cNoGrav = findCol(header, 'neto no gravado')
+    const cExento = findCol(header, 'op. exentas', 'exento')
     const cPv = findCol(header, 'punto de venta')
     const cNum = findCol(header, 'numero desde', 'nro. desde', 'numero')
     const cDoc = findCol(header, 'nro. doc. receptor', 'nro doc receptor', 'numero de documento', 'nro. doc')
-    const cNeto = findCol(header, 'neto gravado', 'imp. neto gravado', 'neto')
-    const cIva = findCol(header, 'total iva', 'iva')
+    const cNeto = findCol(header, 'neto gravado total', 'imp. neto gravado', 'neto gravado', 'neto')
+    const cIva = findCol(header, 'total iva', 'imp. iva', 'iva')
     const cMon = findCol(header, 'moneda')
     for (let i = r + 1; i < rows.length; i++) {
       const row = rows[i] ?? []
@@ -158,7 +172,8 @@ const parseInvoices = (rows: Row[], sheet: string, out: ParsedInvoice[]) => {
       const credit = /nota de cr|^nc|\b(3|8|13|203|208|213)\s*-/i.test(tipo)
       const total = Math.abs(num(row[cTotal]))
       if (!total) continue
-      const neto = Math.abs(num(row[cNeto])) || total
+      const neto =
+        Math.abs(num(row[cNeto])) + (cNoGrav >= 0 ? Math.abs(num(row[cNoGrav])) : 0) + (cExento >= 0 ? Math.abs(num(row[cExento])) : 0) || total
       const iva = Math.abs(num(row[cIva]))
       const pv = num(row[cPv])
       const numero = num(row[cNum])

@@ -98,10 +98,10 @@ export const Importar = () => {
             }}
             className={clsx(
               'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-10 text-center transition',
-              drag ? 'border-teal-500 bg-teal-50' : 'border-slate-300 bg-white hover:border-teal-400',
+              drag ? 'border-brand-500 bg-brand-50' : 'border-slate-300 bg-white hover:border-brand-400',
             )}
           >
-            {loading ? <Loader2 className="animate-spin text-teal-700" size={40} /> : <FileUp className="text-teal-700" size={44} />}
+            {loading ? <Loader2 className="animate-spin text-brand-700" size={40} /> : <FileUp className="text-brand-700" size={44} />}
             <p className="text-lg font-bold text-slate-800">Elegí o arrastrá tu archivo de Excel</p>
             <p className="max-w-md text-sm text-slate-500">Se aceptan .xls, .xlsx y .csv. También sirve el listado “Mis Comprobantes” que se descarga de ARCA.</p>
             <input type="file" accept=".xls,.xlsx,.csv" hidden onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} />
@@ -196,7 +196,7 @@ export const Importar = () => {
                   Las facturas de <b>este mes</b> quedan en “Me deben” hasta que marques que las cobraste.
                 </p>
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-semibold text-teal-700">Ver los {invoices.length} comprobantes</summary>
+                  <summary className="cursor-pointer text-sm font-semibold text-brand-700">Ver los {invoices.length} comprobantes</summary>
                   <ul className="mt-2 max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 text-sm">
                     {invoices.map((i) => (
                       <li key={i.key} className="flex gap-3 px-3 py-1.5">
@@ -223,7 +223,7 @@ export const Importar = () => {
                 <ul className="divide-y divide-slate-100">
                   {abonos.map((a, idx) => (
                     <li key={a.key} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-                      <input type="checkbox" className="h-5 w-5 accent-teal-700" checked={a.selected} onChange={(e) => setAbonos(abonos.map((x, j) => (j === idx ? { ...x, selected: e.target.checked } : x)))} />
+                      <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={a.selected} onChange={(e) => setAbonos(abonos.map((x, j) => (j === idx ? { ...x, selected: e.target.checked } : x)))} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{a.name}</p>
                         <p className="text-xs text-slate-500">Facturado en {a.months} meses · se espera cobrar el día {a.dueDay}</p>
@@ -263,7 +263,7 @@ export const Importar = () => {
                     const set = (p: Partial<MatrixRow>) => setMatrix(matrix.map((x, j) => (j === idx ? { ...x, ...p } : x)))
                     return (
                       <li key={row.key} className={clsx('flex flex-wrap items-center gap-3 px-4 py-2.5', !row.selected && 'opacity-60')}>
-                        <input type="checkbox" className="h-5 w-5 accent-teal-700" checked={row.selected} onChange={(e) => set({ selected: e.target.checked })} />
+                        <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={row.selected} onChange={(e) => set({ selected: e.target.checked })} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-semibold">{row.label}</p>
                           <p className="truncate text-xs text-slate-500">
@@ -301,8 +301,8 @@ export const Importar = () => {
             </section>
           )}
 
-          <Card className="flex flex-wrap items-center gap-4 border-teal-300 bg-teal-50 p-5">
-            <CheckCircle2 className="text-teal-700" size={28} />
+          <Card className="flex flex-wrap items-center gap-4 border-brand-300 bg-brand-50 p-5">
+            <CheckCircle2 className="text-brand-700" size={28} />
             <div className="min-w-0 flex-1">
               <p className="font-bold text-slate-900">Todo listo para importar</p>
               <p className="text-sm text-slate-600">

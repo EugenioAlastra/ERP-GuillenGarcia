@@ -23,7 +23,7 @@ Tiempo estimado: 20 a 30 minutos. Conviene mostrarlo primero en la computadora y
 | 11 | **Proyección → Escenarios** | Activar "Contratar un/a asistente" y después "Perder el cliente más grande": la línea gris muestra cómo sería sin el escenario. | Escenarios |
 | 12 | **Reportes** | Descargar la "Planilla completa" en Excel y el "Resumen mensual" en PDF. | "alguna planilla armada" |
 | 13 | **Importar planilla** | Subir el Excel de "Mis Comprobantes" de ARCA y la grilla de gastos: crea clientes, facturas pendientes de cobro, abonos y gastos fijos con sus aumentos ya conocidos. | "alguna planilla armada" |
-| 14 | **Facturación** | Comprobantes por mes con neto, IVA débito y estado de cobro. La emisión desde el sistema es la próxima etapa. | ARCA/AFIP |
+| 14 | **Comprobantes** | Lo importado de ARCA, por mes: neto, IVA débito y estado de cobro de cada factura. Cada mes se vuelve a subir el Excel y solo se agregan las facturas nuevas. | ARCA/AFIP |
 | 15 | **Configuración → Avisos** | Activar los avisos en el dispositivo y tocar "Probar un aviso". | "que salte" |
 | 16 | **Celular** | Abrir el link en su celular: barra inferior, botón "+" grande y *Agregar a pantalla de inicio* para usarlo como app. | Uso en PC y celular |
 
@@ -32,8 +32,5 @@ Tiempo estimado: 20 a 30 minutos. Conviene mostrarlo primero en la computadora y
 Los datos del estudio (cuentas, saldos, clientes, abonos, gastos y deudas) y las preferencias (alertas, dólar, inflación, mensaje de WhatsApp, categorías) los carga y los configura ella desde el sistema. No los pedimos: son privados del estudio.
 
 1. **Email para entrar al sistema**: para crearle el usuario en la nube.
-2. **Planilla actual**: si tiene una y quiere pasarla al sistema, solo necesitamos saber qué columnas tiene (sin datos), para armar un importador que use ella.
-3. **Avisos fuera de la app**: ¿quiere que le lleguen al email o al celular cuando algo pasa a rojo?
-4. **Facturación**: ¿qué tipo de facturas emite (A, B o C)? ¿Quiere facturar desde el sistema?
-5. **Imagen**: logo y colores del estudio (opcional).
-6. **Su opinión después de la demo**: qué le resultó confuso, qué le falta y qué le sobra.
+2. **Avisos fuera de la app**: ¿quiere que le lleguen al email o al celular cuando algo pasa a rojo?
+3. **Su opinión después de la demo**: qué le resultó confuso, qué le falta y qué le sobra.

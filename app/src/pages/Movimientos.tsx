@@ -115,7 +115,7 @@ export const Movimientos = ({ accountParam }: { accountParam?: string }) => {
           <SearchInput value={q} onChange={setQ} placeholder="Buscar detalle o cliente…" />
         </div>
         {month && (
-          <button className="mt-2 text-xs font-semibold text-teal-700" onClick={() => setMonth('')}>
+          <button className="mt-2 text-xs font-semibold text-brand-700" onClick={() => setMonth('')}>
             Ver todos los meses
           </button>
         )}

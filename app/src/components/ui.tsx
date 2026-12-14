@@ -121,7 +121,7 @@ export const Card = ({ children, className, onClick }: { children: ReactNode; cl
     onClick={onClick}
     className={clsx(
       'rounded-2xl border border-slate-200/80 bg-white shadow-sm',
-      onClick && 'cursor-pointer transition hover:border-teal-300 hover:shadow-md',
+      onClick && 'cursor-pointer transition hover:border-brand-300 hover:shadow-md',
       className,
     )}
   >
@@ -133,7 +133,7 @@ export const PageHeader = ({ title, subtitle, icon: Icon, actions }: { title: st
   <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
     <div className="flex items-center gap-3">
       {Icon && (
-        <span className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-sm sm:inline-flex">
+        <span className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm sm:inline-flex">
           <Icon size={22} />
         </span>
       )}
@@ -165,7 +165,7 @@ export const Button = ({
     className={clsx(
       'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50',
       {
-        primary: 'bg-teal-700 text-white shadow-sm hover:bg-teal-800',
+        primary: 'bg-brand-700 text-white shadow-sm hover:bg-brand-800',
         secondary: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
         danger: 'bg-red-600 text-white hover:bg-red-700',
         ghost: 'text-slate-600 hover:bg-slate-100',
@@ -239,7 +239,7 @@ export const Field = ({ label, hint, children, className }: { label: string; hin
 )
 
 export const inputCls =
-  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15'
+  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15'
 
 export const Input = (props: React.InputHTMLAttributes<HTMLInputElement>) => <input {...props} className={clsx(inputCls, props.className)} />
 
@@ -314,7 +314,7 @@ export const Segmented = <T extends string | number>({
         onClick={() => onChange(o.value)}
         className={clsx(
           'rounded-lg px-3 py-1.5 text-sm font-semibold transition',
-          value === o.value ? 'bg-white text-teal-800 shadow-sm' : 'text-slate-500 hover:text-slate-800',
+          value === o.value ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-500 hover:text-slate-800',
         )}
       >
         {o.label}
@@ -325,7 +325,7 @@ export const Segmented = <T extends string | number>({
 
 export const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode }) => (
   <button type="button" onClick={() => onChange(!checked)} className="inline-flex items-center gap-2.5 text-sm font-medium text-slate-700">
-    <span className={clsx('relative h-6 w-11 rounded-full transition', checked ? 'bg-teal-600' : 'bg-slate-300')}>
+    <span className={clsx('relative h-6 w-11 rounded-full transition', checked ? 'bg-brand-600' : 'bg-slate-300')}>
       <span className={clsx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all', checked ? 'left-[22px]' : 'left-0.5')} />
     </span>
     {label}

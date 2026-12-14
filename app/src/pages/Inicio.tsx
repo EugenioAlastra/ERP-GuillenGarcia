@@ -51,7 +51,7 @@ export const Inicio = () => {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <Kpi
           icon={Wallet}
-          tone="teal"
+          tone="brand"
           label="Tengo hoy"
           value={liq.totalARS}
           sub={liq.usd ? `${money(liq.ars)} + ${money(liq.usd, 'USD')}` : 'en todas las cuentas'}
@@ -75,7 +75,7 @@ export const Inicio = () => {
         />
         <Kpi
           icon={PiggyBank}
-          tone={endOfMonth < 0 ? 'red' : 'indigo'}
+          tone={endOfMonth < 0 ? 'negative' : 'green'}
           label="Me quedaría a fin de mes"
           value={endOfMonth}
           sub={incTotal ? `cobrando ${compactMoney(incTotal)} de abonos` : 'según lo previsto'}
@@ -127,7 +127,7 @@ export const Inicio = () => {
         <Card className="p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-bold text-slate-900">📈 Próximos 6 meses</h2>
-            <button onClick={() => navigate('proyeccion')} className="flex items-center gap-1 text-sm font-semibold text-teal-700">
+            <button onClick={() => navigate('proyeccion')} className="flex items-center gap-1 text-sm font-semibold text-brand-700">
               Ver proyección <ArrowRight size={16} />
             </button>
           </div>
@@ -141,7 +141,7 @@ export const Inicio = () => {
                 <Legend />
                 <Bar dataKey="Ingresos" fill="#10b981" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="Gastos" fill="#f43f5e" radius={[6, 6, 0, 0]} />
-                <Line dataKey="Me queda" stroke="#4f46e5" strokeWidth={3} dot={{ r: 4 }} />
+                <Line dataKey="Me queda" stroke="#0d273c" strokeWidth={3} dot={{ r: 4 }} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -170,7 +170,7 @@ export const Inicio = () => {
                   </div>
                   <button
                     onClick={() => openModal({ type: 'settle', ruleId: o.rule.id, month: o.month })}
-                    className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-teal-100 hover:text-teal-800"
+                    className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-brand-100 hover:text-brand-800"
                   >
                     {money(o.amount, o.rule.currency)}
                   </button>
@@ -185,7 +185,7 @@ export const Inicio = () => {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-bold text-slate-900">💳 Mis cuentas</h2>
-          <button onClick={() => navigate('cuentas')} className="flex items-center gap-1 text-sm font-semibold text-teal-700">
+          <button onClick={() => navigate('cuentas')} className="flex items-center gap-1 text-sm font-semibold text-brand-700">
             Ver todas <ArrowRight size={16} />
           </button>
         </div>
@@ -204,23 +204,30 @@ export const Inicio = () => {
   )
 }
 
+// Tarjeta principal en azul del estudio; las demás blancas con el color como señal
 const TONES = {
-  teal: 'from-teal-600 to-teal-700 text-white',
-  amber: 'from-amber-400 to-amber-500 text-white',
-  red: 'from-rose-500 to-red-600 text-white',
-  indigo: 'from-indigo-500 to-indigo-600 text-white',
+  brand: { card: 'bg-brand-700 text-white border-brand-700', chip: 'bg-white/15 text-white', label: 'text-brand-100', value: 'text-white', sub: 'text-brand-200' },
+  amber: { card: 'bg-white border-slate-200 border-t-4 border-t-amber-400', chip: 'bg-amber-50 text-amber-600', label: 'text-slate-600', value: 'text-slate-900', sub: 'text-slate-500' },
+  red: { card: 'bg-white border-slate-200 border-t-4 border-t-red-500', chip: 'bg-red-50 text-red-600', label: 'text-slate-600', value: 'text-slate-900', sub: 'text-slate-500' },
+  green: { card: 'bg-white border-slate-200 border-t-4 border-t-emerald-500', chip: 'bg-emerald-50 text-emerald-600', label: 'text-slate-600', value: 'text-slate-900', sub: 'text-slate-500' },
+  negative: { card: 'bg-white border-slate-200 border-t-4 border-t-red-500', chip: 'bg-red-50 text-red-600', label: 'text-slate-600', value: 'text-red-600', sub: 'text-slate-500' },
 }
 
-const Kpi = ({ icon: Icon, label, value, sub, tone, onClick }: { icon: typeof Wallet; label: string; value: number; sub: string; tone: keyof typeof TONES; onClick: () => void }) => (
-  <button onClick={onClick} className={clsx('rounded-2xl bg-gradient-to-br p-4 text-left shadow-sm transition hover:shadow-md active:scale-[.99] md:p-5', TONES[tone])}>
-    <div className="mb-2 flex items-center gap-2 opacity-90">
-      <Icon size={18} />
-      <span className="truncate text-xs font-semibold uppercase tracking-wide md:text-sm md:normal-case md:tracking-normal">{label}</span>
-    </div>
-    <p className="whitespace-nowrap text-xl font-extrabold tabular-nums md:text-2xl 2xl:text-3xl">{money(value)}</p>
-    <p className="mt-1 truncate text-xs opacity-90 md:text-sm">{sub}</p>
-  </button>
-)
+const Kpi = ({ icon: Icon, label, value, sub, tone, onClick }: { icon: typeof Wallet; label: string; value: number; sub: string; tone: keyof typeof TONES; onClick: () => void }) => {
+  const t = TONES[tone]
+  return (
+    <button onClick={onClick} className={clsx('rounded-2xl border p-4 text-left shadow-sm transition hover:shadow-md active:scale-[.99] md:p-5', t.card)}>
+      <div className="mb-2 flex items-start gap-2">
+        <span className={clsx('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', t.chip)}>
+          <Icon size={18} />
+        </span>
+        <span className={clsx('text-[13px] font-semibold leading-tight md:text-sm', t.label)}>{label}</span>
+      </div>
+      <p className={clsx('whitespace-nowrap font-display text-lg font-extrabold tabular-nums tracking-tight sm:text-xl md:text-2xl 2xl:text-[28px]', t.value)}>{money(value)}</p>
+      <p className={clsx('mt-1 truncate text-xs md:text-sm', t.sub)}>{sub}</p>
+    </button>
+  )
+}
 
 export const DolarCard = () => {
   const data = useData()
@@ -251,7 +258,7 @@ export const DolarCard = () => {
       {data.usdRates.length === 0 ? (
         <div className="px-5 py-6 text-sm text-slate-500">
           Sin cotización todavía.{' '}
-          <button className="font-semibold text-teal-700 underline" onClick={refresh}>
+          <button className="font-semibold text-brand-700 underline" onClick={refresh}>
             Actualizar
           </button>
           <p className="mt-1">Se usa el valor manual: {money(data.settings.manualUsdRate)}</p>
@@ -292,7 +299,7 @@ const PrimerosPasos = () => {
   ]
   if (steps.every((s) => s.done)) return null
   return (
-    <Card className="border-teal-200 bg-teal-50/60 p-5">
+    <Card className="border-brand-200 bg-brand-50/60 p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="font-bold text-slate-900">🚀 Primeros pasos ({steps.filter((s) => s.done).length} de {steps.length})</h2>
         <button
@@ -307,7 +314,7 @@ const PrimerosPasos = () => {
       </div>
       <div className="grid gap-2 md:grid-cols-2">
         {steps.map((s) => (
-          <button key={s.title} onClick={s.go} className={clsx('flex items-center gap-3 rounded-xl border bg-white p-3 text-left transition hover:border-teal-400', s.done ? 'border-emerald-200 opacity-70' : 'border-slate-200')}>
+          <button key={s.title} onClick={s.go} className={clsx('flex items-center gap-3 rounded-xl border bg-white p-3 text-left transition hover:border-brand-400', s.done ? 'border-emerald-200 opacity-70' : 'border-slate-200')}>
             <CheckCircle2 className={s.done ? 'text-emerald-500' : 'text-slate-300'} size={24} />
             <span>
               <span className={clsx('block font-semibold', s.done && 'line-through')}>{s.title}</span>

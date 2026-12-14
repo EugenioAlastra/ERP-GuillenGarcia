@@ -15,7 +15,7 @@ Sistema web para manejar las finanzas del estudio contable. Funciona en computad
 | **Movimientos** | Todo lo que entró y salió, con filtros, búsqueda y exportación. |
 | **Clientes** | Ficha de cada cliente con su cuenta corriente: abonos, lo que debe y su historial. |
 | **Reportes** | Resumen mes a mes, deudas, gastos por categoría y planilla completa, en Excel o PDF. |
-| **Facturación** | Comprobantes emitidos importados de ARCA: neto, IVA débito, total y estado de cobro por mes, exportable. La emisión desde el sistema queda para la próxima etapa. |
+| **Comprobantes** | Comprobantes emitidos importados de ARCA: neto, IVA débito, total y estado de cobro por mes, exportable. No se factura desde el sistema: se sigue facturando en ARCA y se importa el Excel. |
 | **Importar planilla** | Lee en el dispositivo el Excel de "Mis Comprobantes" de ARCA y las grillas de gastos/ingresos por mes. Crea clientes, facturas pendientes de cobro, abonos que se repiten y fijos con sus aumentos ya conocidos. |
 | **Avisos** | Notificaciones en el celular o la computadora cuando algo vence o un cliente pasa a amarillo o rojo. |
 | **Configuración** | Inflación, tipo de dólar, alertas por defecto, mensaje de WhatsApp, categorías y copias de seguridad. |

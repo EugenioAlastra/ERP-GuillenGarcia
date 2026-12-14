@@ -37,7 +37,7 @@ export const defaultCategories = (): Category[] => [
 ]
 
 export const defaultSettings = (): Settings => ({
-  studioName: 'Estudio Contable',
+  studioName: 'Guillén García',
   ownerName: '',
   inflationMonthlyPct: 2.5,
   usdRateType: 'blue',
@@ -99,7 +99,7 @@ export const demoData = (): AppData => {
   const nm = addMonths(cm, 1)
   const t = today()
   d.isDemo = true
-  d.settings.studioName = 'Estudio Contable (demo)'
+  d.settings.studioName = 'Guillén García'
   d.settings.trackingStartMonth = ppm
 
   const efectivo = d.accounts[0]

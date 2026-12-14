@@ -111,9 +111,9 @@ export const Proyeccion = () => {
           </div>
           <div className="min-w-[220px] flex-1">
             <p className="mb-1.5 text-sm font-semibold text-slate-700">
-              Inflación estimada: <span className="text-indigo-700">{infl}% por mes</span> <span className="font-normal text-slate-400">(≈ {Math.round((Math.pow(1 + infl / 100, 12) - 1) * 100)}% anual)</span>
+              Inflación estimada: <span className="text-brand-600">{infl}% por mes</span> <span className="font-normal text-slate-400">(≈ {Math.round((Math.pow(1 + infl / 100, 12) - 1) * 100)}% anual)</span>
             </p>
-            <input type="range" min={0} max={10} step={0.1} value={infl} onChange={(e) => setInfl(Number(e.target.value))} className="w-full accent-indigo-600" />
+            <input type="range" min={0} max={10} step={0.1} value={infl} onChange={(e) => setInfl(Number(e.target.value))} className="w-full accent-brand-700" />
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-100 pt-4">
@@ -157,8 +157,8 @@ export const Proyeccion = () => {
               <ComposedChart data={chartData}>
                 <defs>
                   <linearGradient id="saldo" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.25} />
-                    <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#23476a" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="#23476a" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
@@ -169,7 +169,7 @@ export const Proyeccion = () => {
                 <ReferenceLine y={0} stroke="#ef4444" strokeDasharray="4 4" />
                 <Bar dataKey="Ingresos" fill="#10b981" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="Gastos" fill="#f43f5e" radius={[6, 6, 0, 0]} />
-                <Area dataKey="Me queda" stroke="#4f46e5" strokeWidth={3} fill="url(#saldo)" />
+                <Area dataKey="Me queda" stroke="#0d273c" strokeWidth={3} fill="url(#saldo)" />
                 {includeScenarios && activeScenarios.length > 0 && <Line dataKey="Sin escenarios" stroke="#94a3b8" strokeDasharray="6 4" strokeWidth={2} dot={false} />}
               </ComposedChart>
             </ResponsiveContainer>

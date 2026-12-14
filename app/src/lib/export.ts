@@ -37,7 +37,7 @@ export const exportPDF = async (
   const { default: autoTable } = await import('jspdf-autotable')
   const doc = new jsPDF({ orientation: opts.landscape ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' })
   const w = doc.internal.pageSize.getWidth()
-  doc.setFillColor(15, 118, 110)
+  doc.setFillColor(13, 39, 60)
   doc.rect(0, 0, w, 64, 'F')
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(18)
@@ -58,7 +58,7 @@ export const exportPDF = async (
       body: s.body,
       foot: s.foot ? [s.foot] : undefined,
       theme: 'striped',
-      headStyles: { fillColor: [15, 118, 110] },
+      headStyles: { fillColor: [13, 39, 60] },
       footStyles: { fillColor: [226, 232, 240], textColor: [15, 23, 42], fontStyle: 'bold' },
       styles: { fontSize: 9 },
       margin: { left: 40, right: 40 },

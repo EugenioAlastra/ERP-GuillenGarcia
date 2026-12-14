@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Brand } from './Logo'
 import clsx from 'clsx'
 import {
   ArrowDownCircle,
@@ -37,7 +38,7 @@ interface NavItem {
 }
 
 export const NAV: NavItem[] = [
-  { route: 'inicio', label: 'Inicio', icon: LayoutDashboard, color: 'text-teal-600' },
+  { route: 'inicio', label: 'Inicio', icon: LayoutDashboard, color: 'text-brand-600' },
   { route: 'medeben', label: 'Me deben', icon: HandCoins, color: 'text-amber-500' },
   { route: 'gastos', label: 'Gastos fijos', icon: Receipt, color: 'text-red-500' },
   { route: 'ingresos', label: 'Ingresos y abonos', icon: Repeat, color: 'text-emerald-600' },
@@ -46,7 +47,7 @@ export const NAV: NavItem[] = [
   { route: 'movimientos', label: 'Movimientos', icon: List, color: 'text-slate-600' },
   { route: 'clientes', label: 'Clientes', icon: Users, color: 'text-violet-600' },
   { route: 'reportes', label: 'Reportes', icon: BarChart3, color: 'text-cyan-600' },
-  { route: 'facturacion', label: 'Facturación', icon: FileSpreadsheet, color: 'text-orange-500' },
+  { route: 'facturacion', label: 'Comprobantes', icon: FileSpreadsheet, color: 'text-orange-500' },
   { route: 'importar', label: 'Importar planilla', icon: Upload, color: 'text-emerald-600' },
   { route: 'config', label: 'Configuración', icon: Settings, color: 'text-slate-500' },
 ]
@@ -68,17 +69,13 @@ export const Layout = ({ route, children, cloud }: { route: Route; children: Rea
     <div className="min-h-dvh bg-slate-50">
       {/* ---------- Barra lateral (computadora) ---------- */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">
-        <div className="flex items-center gap-3 px-5 py-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-lg font-black text-white">$</span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-slate-900">{data.settings.studioName}</p>
-            <p className="text-xs text-slate-500">Finanzas</p>
-          </div>
+        <div className="px-5 py-5">
+          <Brand name={data.settings.studioName} sub="Finanzas del estudio" />
         </div>
         <div className="px-4 pb-3">
           <button
             onClick={() => setQuick(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-3 font-semibold text-white shadow-sm transition hover:bg-teal-800"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-800"
           >
             <Plus size={20} /> Cargar algo
           </button>
@@ -90,10 +87,10 @@ export const Layout = ({ route, children, cloud }: { route: Route; children: Rea
               onClick={() => navigate(n.route)}
               className={clsx(
                 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition',
-                route === n.route ? 'bg-teal-50 text-teal-800' : 'text-slate-600 hover:bg-slate-100',
+                route === n.route ? 'bg-brand-50 text-brand-800' : 'text-slate-600 hover:bg-slate-100',
               )}
             >
-              <n.icon size={20} className={route === n.route ? 'text-teal-700' : n.color} />
+              <n.icon size={20} className={route === n.route ? 'text-brand-700' : n.color} />
               {n.label}
               {badge(n.route)}
             </button>
@@ -104,11 +101,10 @@ export const Layout = ({ route, children, cloud }: { route: Route; children: Rea
 
       {/* ---------- Barra superior (celular) ---------- */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur md:hidden">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 font-black text-white">$</span>
-          <p className="max-w-[60vw] truncate font-bold text-slate-900">{data.settings.studioName}</p>
+        <div className="max-w-[75vw]">
+          <Brand name={data.settings.studioName} size="sm" />
         </div>
-        <span className="text-slate-400">{cloud === 'local' ? <CloudOff size={18} /> : <Cloud size={18} className={cloud === 'error' ? 'text-red-500' : 'text-teal-600'} />}</span>
+        <span className="text-slate-400">{cloud === 'local' ? <CloudOff size={18} /> : <Cloud size={18} className={cloud === 'error' ? 'text-red-500' : 'text-brand-600'} />}</span>
       </header>
 
       {data.isDemo && (
@@ -133,7 +129,7 @@ export const Layout = ({ route, children, cloud }: { route: Route; children: Rea
         <div className="flex items-center justify-center">
           <button
             onClick={() => setQuick(true)}
-            className="-mt-7 flex h-16 w-16 items-center justify-center rounded-full bg-teal-700 text-white shadow-lg shadow-teal-700/30 ring-4 ring-white active:scale-95"
+            className="-mt-7 flex h-16 w-16 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg shadow-brand-700/30 ring-4 ring-white active:scale-95"
             aria-label="Cargar algo"
           >
             <Plus size={32} />
@@ -164,7 +160,7 @@ export const Layout = ({ route, children, cloud }: { route: Route; children: Rea
                     setMore(false)
                     navigate(n.route)
                   }}
-                  className={clsx('flex flex-col items-center gap-2 rounded-2xl border p-3 text-xs font-semibold', route === n.route ? 'border-teal-300 bg-teal-50' : 'border-slate-200')}
+                  className={clsx('flex flex-col items-center gap-2 rounded-2xl border p-3 text-xs font-semibold', route === n.route ? 'border-brand-300 bg-brand-50' : 'border-slate-200')}
                 >
                   <n.icon size={26} className={n.color} />
                   {n.label}
@@ -181,7 +177,7 @@ export const Layout = ({ route, children, cloud }: { route: Route; children: Rea
 }
 
 const BottomBtn = ({ item, active, count = 0 }: { item: NavItem; active: boolean; count?: number }) => (
-  <button onClick={() => navigate(item.route)} className={clsx('relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold', active ? 'text-teal-700' : 'text-slate-500')}>
+  <button onClick={() => navigate(item.route)} className={clsx('relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold', active ? 'text-brand-700' : 'text-slate-500')}>
     <item.icon size={22} />
     {item.label}
     {count > 0 && <span className="absolute right-[22%] top-1 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{count}</span>}
@@ -191,7 +187,7 @@ const BottomBtn = ({ item, active, count = 0 }: { item: NavItem; active: boolean
 const CloudBadge = ({ cloud }: { cloud: 'local' | 'ok' | 'saving' | 'error' }) => {
   const map = {
     local: { icon: CloudOff, text: 'Guardado en este equipo', cls: 'text-slate-500' },
-    ok: { icon: Cloud, text: 'Guardado en la nube', cls: 'text-teal-700' },
+    ok: { icon: Cloud, text: 'Guardado en la nube', cls: 'text-brand-700' },
     saving: { icon: Cloud, text: 'Guardando…', cls: 'text-sky-600' },
     error: { icon: CloudOff, text: 'Sin conexión: se guarda al volver', cls: 'text-red-600' },
   }[cloud]
@@ -209,7 +205,7 @@ const QUICK = [
   { key: 'receivable', title: 'Pagué por un cliente', text: 'Queda en "Me deben"', icon: HandCoins, cls: 'bg-amber-50 text-amber-700 border-amber-200' },
   { key: 'transferencia', title: 'Entre cuentas', text: 'Pasé plata de una a otra', icon: ArrowLeftRight, cls: 'bg-sky-50 text-sky-700 border-sky-200' },
   { key: 'rule-gasto', title: 'Nuevo gasto fijo', text: 'Algo que pago siempre', icon: Receipt, cls: 'bg-rose-50 text-rose-700 border-rose-200' },
-  { key: 'rule-ingreso', title: 'Nuevo abono', text: 'Algo que cobro siempre', icon: Repeat, cls: 'bg-teal-50 text-teal-700 border-teal-200' },
+  { key: 'rule-ingreso', title: 'Nuevo abono', text: 'Algo que cobro siempre', icon: Repeat, cls: 'bg-brand-50 text-brand-700 border-brand-200' },
 ] as const
 
 const QuickAdd = ({ open, onClose }: { open: boolean; onClose: () => void }) => (
