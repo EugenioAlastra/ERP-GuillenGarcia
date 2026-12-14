@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Brand } from './Logo'
+import { onboardingInProgress, STEPS } from '../pages/Bienvenida'
 import clsx from 'clsx'
 import {
   ArrowDownCircle,
@@ -23,6 +24,7 @@ import {
   Wallet,
   X,
   type LucideIcon,
+  LifeBuoy,
 } from 'lucide-react'
 import { navigate, type Route } from '../router'
 import { useData } from '../store'
@@ -50,6 +52,7 @@ export const NAV: NavItem[] = [
   { route: 'facturacion', label: 'Comprobantes', icon: FileSpreadsheet, color: 'text-orange-500' },
   { route: 'importar', label: 'Importar planilla', icon: Upload, color: 'text-emerald-600' },
   { route: 'config', label: 'Configuración', icon: Settings, color: 'text-slate-500' },
+  { route: 'ayuda', label: 'Ayuda', icon: LifeBuoy, color: 'text-brand-600' },
 ]
 
 const BOTTOM: Route[] = ['inicio', 'medeben', 'proyeccion']
@@ -109,11 +112,18 @@ export const Layout = ({ route, children, cloud }: { route: Route; children: Rea
 
       {data.isDemo && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-800 md:ml-64">
-          👀 Estás viendo <b>datos de ejemplo</b>. Cuando quieras empezar con tus datos reales, andá a{' '}
-          <button className="font-semibold underline" onClick={() => navigate('config')}>
-            Configuración
+          👀 Estás viendo <b>datos de ejemplo</b>.{' '}
+          <button className="font-semibold underline" onClick={() => navigate('bienvenida')}>
+            Empezar con mis datos (guía paso a paso)
           </button>
-          .
+        </div>
+      )}
+      {onboardingInProgress(data) && (
+        <div className="flex items-center justify-center gap-2 border-b border-brand-200 bg-brand-50 px-4 py-2 text-center text-sm text-brand-800 md:ml-64">
+          📋 Estás haciendo la guía de inicio (paso {(data.settings.onboardingStep ?? 0) + 1} de {STEPS.length}).
+          <button className="font-semibold underline" onClick={() => navigate('bienvenida')}>
+            Volver a la guía
+          </button>
         </div>
       )}
 

@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react'
 import clsx from 'clsx'
 import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, DollarSign, HandCoins, PiggyBank, RefreshCw, Receipt, Wallet } from 'lucide-react'
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { STEPS } from './Bienvenida'
 import { useData, useStore } from '../store'
 import { alerts, debts, liquidity, pendingExpenses, pendingIncomes, project, toARS } from '../lib/engine'
 import { compactMoney, currentMonth, fmtDate, money, monthName, monthShort, relativeDays, sum, today } from '../lib/utils'
-import { Card, LEVEL_STYLE, LevelBadge, Money, toast } from '../components/ui'
+import { Button, Card, LEVEL_STYLE, LevelBadge, Money, toast } from '../components/ui'
 import { navigate } from '../router'
 import { openModal } from '../components/forms'
 import { RATE_LABEL, fetchUsdRates } from '../lib/dolar'
@@ -287,41 +288,24 @@ export const DolarCard = () => {
   )
 }
 
+// Recordatorio de la guía de inicio mientras no esté terminada
 const PrimerosPasos = () => {
   const data = useData()
-  const [hidden, setHidden] = useState(() => localStorage.getItem('primeros-pasos-ok') === '1')
-  if (data.isDemo || hidden) return null
-  const steps = [
-    { done: data.accounts.some((a) => a.initialBalance !== 0) || data.accounts.length > 1, title: 'Cargá tus cuentas y su saldo de hoy', text: 'Efectivo, bancos, Mercado Pago, dólares…', go: () => navigate('cuentas') },
-    { done: data.rules.length > 0 || (data.invoices?.length ?? 0) > 0, title: 'Importá tu planilla de Excel', text: 'Comprobantes de ARCA y la grilla de gastos', go: () => navigate('importar') },
-    { done: data.settings.notifyDevice, title: 'Activá los avisos en este dispositivo', text: 'Para que te avise vencimientos y cobros', go: () => navigate('config') },
-    { done: !!data.settings.ownerName, title: 'Poné tu nombre y el del estudio', text: 'En Configuración', go: () => navigate('config') },
-  ]
-  if (steps.every((s) => s.done)) return null
+  const update = useStore((s) => s.update)
+  if (data.isDemo || data.settings.onboardingDone) return null
+  const step = data.settings.onboardingStep ?? 0
   return (
-    <Card className="border-brand-200 bg-brand-50/60 p-5">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-bold text-slate-900">🚀 Primeros pasos ({steps.filter((s) => s.done).length} de {steps.length})</h2>
-        <button
-          className="text-sm text-slate-500 hover:text-slate-800"
-          onClick={() => {
-            localStorage.setItem('primeros-pasos-ok', '1')
-            setHidden(true)
-          }}
-        >
-          Ocultar
-        </button>
+    <Card className="flex flex-col gap-4 border-brand-200 bg-brand-50/60 p-5 sm:flex-row sm:items-center">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-2xl">🚀</span>
+      <div className="min-w-0 flex-1">
+        <h2 className="font-bold text-slate-900">{step > 0 ? `Guía de inicio: vas por el paso ${step + 1} de ${STEPS.length}` : 'Te guiamos para dejar todo listo'}</h2>
+        <p className="text-sm text-slate-600">Cuentas, facturas de ARCA, abonos, gastos fijos y lo que te deben, paso a paso.</p>
       </div>
-      <div className="grid gap-2 md:grid-cols-2">
-        {steps.map((s) => (
-          <button key={s.title} onClick={s.go} className={clsx('flex items-center gap-3 rounded-xl border bg-white p-3 text-left transition hover:border-brand-400', s.done ? 'border-emerald-200 opacity-70' : 'border-slate-200')}>
-            <CheckCircle2 className={s.done ? 'text-emerald-500' : 'text-slate-300'} size={24} />
-            <span>
-              <span className={clsx('block font-semibold', s.done && 'line-through')}>{s.title}</span>
-              <span className="block text-xs text-slate-500">{s.text}</span>
-            </span>
-          </button>
-        ))}
+      <div className="flex shrink-0 gap-2">
+        <Button variant="ghost" size="sm" onClick={() => update((d) => { d.settings.onboardingDone = true })}>
+          Ya está todo
+        </Button>
+        <Button onClick={() => navigate('bienvenida')}>{step > 0 ? 'Seguir la guía' : 'Empezar la guía'}</Button>
       </div>
     </Card>
   )

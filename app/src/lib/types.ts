@@ -179,6 +179,8 @@ export interface Settings {
   trackingStartMonth: MonthKey // desde cuándo se controlan los fijos
   whatsappTemplate: string
   notifyDevice: boolean // avisos en el celular/computadora
+  onboardingStep?: number // guía de inicio: paso en el que quedó
+  onboardingDone?: boolean // guía de inicio terminada
 }
 
 export interface AppData {

@@ -8,6 +8,7 @@ import { fmtDate, money, monthName, monthOf, sum } from '../lib/utils'
 import { Button, Card, Field, PageHeader, Segmented, Select, Toggle, toast } from '../components/ui'
 import { AccountSelect } from '../components/forms'
 import { navigate } from '../router'
+import { onboardingInProgress } from './Bienvenida'
 import type { CategoryKind } from '../lib/types'
 
 export const Importar = () => {
@@ -75,7 +76,8 @@ export const Importar = () => {
     })
     const r = result!
     toast(`Listo: ${r.invoices} comprobantes, ${r.clients} clientes, ${r.abonos} abonos y ${r.fijos} fijos importados`)
-    navigate('inicio')
+    // Si vino desde la guía de inicio, vuelve a la guía
+    navigate(onboardingInProgress(useStore.getState().data) ? 'bienvenida' : 'inicio')
   }
 
   return (

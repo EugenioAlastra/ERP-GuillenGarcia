@@ -846,7 +846,7 @@ const PayReceivableForm = ({ id, onClose }: { id: string; onClose: () => void })
 }
 
 // ---------- Cuenta ----------
-const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
+export const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
   { value: 'efectivo', label: '💵 Efectivo' },
   { value: 'banco', label: '🏦 Banco' },
   { value: 'billetera', label: '📱 Billetera virtual' },

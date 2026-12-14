@@ -4,7 +4,7 @@ import { Brand } from './components/Logo'
 import { Layout } from './components/Layout'
 import { ModalHost } from './components/forms'
 import { Button, Field, Input, Toasts } from './components/ui'
-import { useRoute } from './router'
+import { navigate, useRoute } from './router'
 import { upgrade, useStore } from './store'
 import { cloudEnabled, getSession, loadCloud, onAuthChange, saveCloud, signIn, signUp } from './lib/cloud'
 import { fetchUsdRates } from './lib/dolar'
@@ -20,6 +20,8 @@ import { Reportes } from './pages/Reportes'
 import { Facturacion } from './pages/Facturacion'
 import { Config } from './pages/Config'
 import { Importar } from './pages/Importar'
+import { Ayuda } from './pages/Ayuda'
+import { Bienvenida, shouldStartOnboarding } from './pages/Bienvenida'
 
 type CloudStatus = 'local' | 'ok' | 'saving' | 'error'
 
@@ -97,6 +99,18 @@ export default function App() {
     }
   }, [auth])
 
+  // Cuenta nueva o recién vaciada: la llevamos a la guía de inicio (una vez por sesión)
+  useEffect(() => {
+    if (auth !== 'ready') return
+    const check = () => {
+      if (sessionStorage.getItem('guia-abierta') || !shouldStartOnboarding(useStore.getState().data)) return
+      sessionStorage.setItem('guia-abierta', '1')
+      navigate('bienvenida')
+    }
+    const t = setTimeout(check, cloudEnabled ? 2500 : 300)
+    return () => clearTimeout(t)
+  }, [auth])
+
   if (auth === 'checking')
     return (
       <div className="flex min-h-dvh items-center justify-center bg-slate-50">
@@ -104,6 +118,14 @@ export default function App() {
       </div>
     )
   if (auth === 'login') return <Login />
+  if (route === 'bienvenida')
+    return (
+      <>
+        <Bienvenida />
+        <ModalHost />
+        <Toasts />
+      </>
+    )
 
   const page = (() => {
     switch (route) {
@@ -129,6 +151,8 @@ export default function App() {
         return <Config />
       case 'importar':
         return <Importar />
+      case 'ayuda':
+        return <Ayuda />
       default:
         return <Inicio />
     }

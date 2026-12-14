@@ -12,7 +12,7 @@ import type { AppData, Settings as S, UsdRateType } from '../lib/types'
 
 export const Config = () => {
   const data = useData()
-  const { update, replaceAll, resetEmpty, loadDemo } = useStore()
+  const { update, replaceAll, loadDemo } = useStore()
   const s = data.settings
   const set = (p: Partial<S>) =>
     update((d) => {
@@ -33,12 +33,7 @@ export const Config = () => {
           <Button
             className="mt-3"
             variant="warning"
-            onClick={() => {
-              if (confirm('¿Empezar de cero? Se borran todos los datos de ejemplo.')) {
-                resetEmpty()
-                toast('¡Listo! Empezá cargando tus cuentas.')
-              }
-            }}
+            onClick={() => navigate('bienvenida')}
           >
             Empezar con mis datos reales
           </Button>
@@ -229,7 +224,7 @@ const CloudBackups = () => {
   )
 }
 
-const NotificationsCard = () => {
+export const NotificationsCard = () => {
   const data = useData()
   const update = useStore((s) => s.update)
   const [perm, setPerm] = useState(permission())

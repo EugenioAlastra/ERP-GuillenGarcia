@@ -181,6 +181,11 @@ export const useStore = create<Store>()(
         if (p.data.isDemo && version < DATA_VERSION) return { data: demoData() } as never
         return { data: upgrade(p.data) } as never
       },
+      // Al abrir, se actualizan siempre los datos guardados (categorías nuevas, nombre del estudio…)
+      merge: (persisted, current) => {
+        const p = persisted as { data?: AppData } | undefined
+        return { ...current, ...(p?.data ? { data: upgrade(p.data) } : {}) }
+      },
     },
   ),
 )
