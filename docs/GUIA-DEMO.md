@@ -2,7 +2,7 @@
 
 **Link de la demo:** https://finanzas-estudio-demo.netlify.app
 
-> La primera vez hay que tocar **¿Primera vez? Creá tu cuenta** y elegir email y contraseña. Los datos quedan guardados en la nube: entrando con la misma cuenta se ven iguales en la computadora y en el celular, y todos los días se hace una copia de seguridad. La cuenta arranca con datos de ejemplo; para empezar con los reales: *Configuración → Empezar con mis datos reales*.
+> Se entra solo con el email: únicamente las 3 personas autorizadas del estudio. Las 3 ven y cambian los mismos datos, que se guardan en la nube (lo que carga una lo ven las demás en segundos) y tienen una copia de seguridad por día. Para empezar con los datos reales, tocar el aviso de arriba: abre la **guía de inicio**, que lleva paso a paso.
 
 Tiempo estimado: 20 a 30 minutos. Conviene mostrarlo primero en la computadora y después en el celular. El sistema arranca con **datos de ejemplo** (clientes y montos inventados) para que se entienda sin cargar nada.
 

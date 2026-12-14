@@ -26,7 +26,8 @@ Sistema web para manejar las finanzas del estudio contable. Funciona en computad
 app/                 Aplicación web (React + TypeScript + Vite + Tailwind)
   src/lib/engine.ts  Motor de cálculo: saldos, vencimientos, deudas, proyección
   src/lib/types.ts   Modelo de datos
-  src/lib/cloud.ts   Sincronización con la nube + copia diaria
+  src/lib/cloud.ts   Acceso y datos en la nube
+  src/lib/sync.ts    Sincronización entre las personas del estudio (combina cambios)
   src/pages/         Pantallas
   netlify/functions/api.mts  Nube: cuentas, datos y copias (Netlify Blobs)
 netlify.toml         Publicación en Netlify
@@ -44,11 +45,12 @@ Sin configurar la nube, los datos se guardan en el navegador. Arranca con **dato
 
 La nube está dentro del mismo sitio de Netlify, sin servicios externos y sin costo en el plan gratuito:
 
-- `app/netlify/functions/api.mts` maneja las cuentas (email y contraseña cifrada), los datos de cada cuenta y una copia de seguridad por día (se guardan las últimas 60).
-- Todo se guarda en **Netlify Blobs**, privado del sitio. Cada cuenta ve solo sus datos.
+- `app/netlify/functions/api.mts` maneja el acceso (solo emails autorizados), los datos compartidos del estudio y una copia de seguridad por día (se guardan las últimas 60).
+- Los emails autorizados no están en el código (el repositorio es público): solo su huella SHA-256 en `ALLOWED_HASHES`. Para cambiarlos sin tocar el código, crear en Netlify la variable `ALLOWED_EMAILS` con los emails separados por coma (reemplaza a la lista del código).
+- Todo se guarda en **Netlify Blobs**, privado del sitio.
 - Se activa con `VITE_CLOUD=netlify`, que ya está en `netlify.toml`. En la computadora (`npm run dev`) la app funciona en modo local.
 
-Con la nube activa, la app pide email y contraseña, sincroniza sola entre la PC y el celular y las copias se pueden restaurar desde *Configuración*. Por ahora cualquiera puede crearse una cuenta; después de aprobar la demo se puede cerrar el registro.
+Con la nube activa, la app pide el email (sin contraseña) y todas las personas autorizadas trabajan sobre los mismos datos. Cada dispositivo trae los cambios de los demás cada 15 segundos y al volver a la app; si dos cambian cosas a la vez, se combinan. Las copias se restauran desde *Configuración*.
 
 ## Publicar
 

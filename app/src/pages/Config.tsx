@@ -7,7 +7,8 @@ import { Button, Card, CatIcon, Field, Input, PageHeader, Select, Textarea, Togg
 import { openModal } from '../components/forms'
 import { RATE_LABEL } from '../lib/dolar'
 import { downloadJSON } from '../lib/export'
-import { cloudEnabled, getBackup, listBackups, signOut } from '../lib/cloud'
+import { cloudEnabled, currentEmail, getBackup, listBackups, signOut } from '../lib/cloud'
+import { clearBase } from '../lib/sync'
 import type { AppData, Settings as S, UsdRateType } from '../lib/types'
 
 export const Config = () => {
@@ -194,7 +195,13 @@ const CloudBackups = () => {
         <p className="flex items-center gap-2 font-semibold">
           <Cloud size={18} /> Copias automáticas en la nube
         </p>
-        <Button size="sm" variant="ghost" icon={LogOut} onClick={() => signOut().then(() => location.reload())}>
+        <span className="ml-auto mr-2 hidden truncate text-xs text-slate-500 sm:inline">Entraste como {currentEmail()}</span>
+        <Button size="sm" variant="ghost" icon={LogOut} onClick={() => {
+            // En este dispositivo no queda nada guardado al salir
+            clearBase()
+            localStorage.removeItem('erp-finanzas')
+            signOut().then(() => location.reload())
+          }}>
           Cerrar sesión
         </Button>
       </div>

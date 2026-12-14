@@ -8,7 +8,8 @@ import { ColorsLegend, HowToGrid } from '../components/Guia'
 
 const FAQ = [
   { q: '¿Se guarda solo lo que cargo?', a: 'Sí. Cada cambio se guarda en la nube al instante y todos los días se hace una copia de seguridad. Abajo a la izquierda (o arriba a la derecha en el celular) ves la nubecita que lo confirma.' },
-  { q: '¿Lo puedo usar en el celular?', a: 'Sí, con el mismo email y contraseña ves exactamente lo mismo. Abrí el link en el celular y elegí «Agregar a pantalla de inicio» para tenerla como una app.' },
+  { q: '¿Lo puedo usar en el celular?', a: 'Sí, entrando con tu email ves exactamente lo mismo. Abrí el link en el celular y elegí «Agregar a pantalla de inicio» para tenerla como una app.' },
+  { q: '¿Los demás ven lo que yo cargo?', a: 'Sí. Las personas autorizadas del estudio ven y pueden cambiar exactamente lo mismo. Lo que carga una le aparece a las demás en unos segundos, y si dos cambian cosas a la vez se guardan los cambios de las dos.' },
   { q: '¿Y si me equivoco al cargar algo?', a: 'Todo se puede editar o borrar tocándolo. Si algo salió muy mal, en Configuración → Copias de seguridad podés volver a como estaba un día anterior.' },
   { q: '¿Qué pasa con los dólares?', a: 'Las cuentas en dólares se suman al total con la cotización del día (la elegís en Configuración: blue, oficial, MEP…). Se actualiza sola.' },
   { q: '¿Cómo cargo un aumento que ya sé?', a: 'En Gastos fijos (o en Ingresos y abonos) tocá el gasto o abono y, en «Aumentos que ya conozco», poné desde qué mes pasa a costar cuánto.' },

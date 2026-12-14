@@ -6,7 +6,8 @@ import { ModalHost } from './components/forms'
 import { Button, Field, Input, Toasts } from './components/ui'
 import { navigate, useRoute } from './router'
 import { upgrade, useStore } from './store'
-import { cloudEnabled, getSession, loadCloud, onAuthChange, saveCloud, signIn, signUp } from './lib/cloud'
+import { cloudEnabled, ConflictError, getSession, loadCloud, onAuthChange, saveCloud, signIn, type Remote } from './lib/cloud'
+import { mergeData, readBase, sameData, writeBase } from './lib/sync'
 import { fetchUsdRates } from './lib/dolar'
 import { notifyAlerts } from './lib/notify'
 import { Inicio } from './pages/Inicio'
@@ -61,41 +62,92 @@ export default function App() {
     }
   }, [])
 
-  // Sincronización
+  // Sincronización con los datos compartidos del estudio
   useEffect(() => {
     if (!cloudEnabled || auth !== 'ready') return
+    const st = useStore.getState
+    let base = readBase()
+    let busy = false
+    let again = false
+    let stopped = false
     let timer: ReturnType<typeof setTimeout> | undefined
-    let unsub = () => {}
-    ;(async () => {
+
+    const takeRemote = (r: Remote) => {
+      st().replaceAll(upgrade(r.data))
+      base = { version: r.version, data: r.data }
+    }
+
+    const sync = async () => {
+      if (stopped) return
+      if (busy) {
+        again = true
+        return
+      }
+      busy = true
       try {
-        // Si en este dispositivo había datos de otra cuenta, no se mezclan
-        const uid = (await getSession())?.id ?? ''
-        // (si nunca hubo una cuenta acá, lo cargado en este navegador se sube a la cuenta nueva)
-        const prevUser = localStorage.getItem('erp-user')
-        if (prevUser && prevUser !== uid) useStore.getState().loadDemo()
-        localStorage.setItem('erp-user', uid)
-        const remote = await loadCloud()
-        const local = useStore.getState().data
-        if (remote && (local.isDemo || remote.data.updatedAt > local.updatedAt)) useStore.getState().replaceAll(upgrade(remote.data))
-        else await saveCloud(local)
-        setCloud('ok')
+        for (let i = 0; i < 4; i++) {
+          const local = st().data
+          if (!base) {
+            // Primera vez en este dispositivo: manda lo que hay en la nube
+            const r = await loadCloud()
+            if (r && r !== 'unchanged') {
+              takeRemote(r)
+              continue
+            }
+            base = { version: await saveCloud(local, null), data: local }
+            break
+          }
+          if (sameData(local, base.data)) {
+            // Nada propio para guardar: ¿alguien más cambió algo?
+            const r = await loadCloud(base.version)
+            if (r === 'unchanged' || !r) break
+            if (!sameData(st().data, local)) continue
+            takeRemote(r)
+            continue
+          }
+          try {
+            base = { version: await saveCloud(local, base.version), data: local }
+            break
+          } catch (e) {
+            if (!(e instanceof ConflictError) || !e.current) throw e
+            // Otra persona guardó antes: se combinan los cambios de las dos
+            const merged = mergeData(base.data, st().data, e.current.data)
+            base = { version: e.current.version, data: e.current.data }
+            st().replaceAll(merged)
+          }
+        }
+        if (base) writeBase(base.version, base.data)
+        setCloud(base && sameData(st().data, base.data) ? 'ok' : 'saving')
       } catch {
         setCloud('error')
+      } finally {
+        busy = false
+        if (again) {
+          again = false
+          setTimeout(sync, 300)
+        }
       }
-      unsub = useStore.subscribe((s, prev) => {
-        if (s.data === prev.data) return
-        setCloud('saving')
-        clearTimeout(timer)
-        timer = setTimeout(() => {
-          saveCloud(useStore.getState().data)
-            .then(() => setCloud('ok'))
-            .catch(() => setCloud('error'))
-        }, 1200)
-      })
-    })()
-    return () => {
+    }
+
+    sync()
+    const unsub = useStore.subscribe((s, prev) => {
+      if (s.data === prev.data || (base && s.data === base.data)) return
+      setCloud('saving')
       clearTimeout(timer)
+      timer = setTimeout(sync, 1000)
+    })
+    // Trae lo que cambian los demás: cada 15 segundos y al volver a la app
+    const iv = setInterval(() => document.visibilityState === 'visible' && sync(), 15_000)
+    const onShow = () => document.visibilityState === 'visible' && sync()
+    document.addEventListener('visibilitychange', onShow)
+    window.addEventListener('focus', onShow)
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+      clearInterval(iv)
       unsub()
+      document.removeEventListener('visibilitychange', onShow)
+      window.removeEventListener('focus', onShow)
     }
   }, [auth])
 
@@ -170,11 +222,8 @@ export default function App() {
 }
 
 const Login = () => {
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
   return (
     <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-brand-700 to-brand-900 p-4">
@@ -184,13 +233,8 @@ const Login = () => {
           e.preventDefault()
           setLoading(true)
           setError('')
-          setInfo('')
           try {
-            if (mode === 'login') await signIn(email, password)
-            else {
-              const r = await signUp(email, password)
-              if (r.needsConfirmation) setInfo('¡Cuenta creada! Te mandamos un email para confirmarla. Después ingresá acá.')
-            }
+            await signIn(email)
           } catch (err) {
             setError((err as Error).message)
           } finally {
@@ -201,30 +245,16 @@ const Login = () => {
         <div className="mb-5">
           <Brand name="Guillén García" sub="Finanzas del estudio" size="lg" />
         </div>
-        <p className="mb-6 text-center text-slate-500">{mode === 'login' ? 'Ingresá para ver tus números' : 'Creá tu cuenta con cualquier email'}</p>
+        <p className="mb-6 text-center text-slate-500">Ingresá con tu email</p>
         <div className="space-y-4">
           <Field label="Email">
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
-          </Field>
-          <Field label="Contraseña" hint={mode === 'signup' ? 'Mínimo 6 caracteres' : undefined}>
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={6} required />
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="tu@email.com" required autoFocus />
           </Field>
           {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{error}</p>}
-          {info && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">{info}</p>}
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
-            {loading ? <Loader2 className="animate-spin" size={20} /> : mode === 'login' ? 'Ingresar' : 'Crear cuenta'}
+            {loading ? <Loader2 className="animate-spin" size={20} /> : 'Ingresar'}
           </Button>
-          <button
-            type="button"
-            className="w-full text-center text-sm font-semibold text-brand-700"
-            onClick={() => {
-              setMode(mode === 'login' ? 'signup' : 'login')
-              setError('')
-              setInfo('')
-            }}
-          >
-            {mode === 'login' ? '¿Primera vez? Creá tu cuenta' : 'Ya tengo cuenta: ingresar'}
-          </button>
+          <p className="text-center text-xs text-slate-400">Solo pueden entrar las personas autorizadas del estudio.</p>
         </div>
       </form>
     </div>
