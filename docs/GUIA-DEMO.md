@@ -2,7 +2,7 @@
 
 **Link de la demo:** https://finanzas-estudio-demo.netlify.app
 
-> Por ahora los datos se guardan en el navegador de cada dispositivo (la computadora y el celular no se sincronizan todavía). Cuando se active la nube, se sincronizan y se hace una copia diaria.
+> La primera vez hay que tocar **¿Primera vez? Creá tu cuenta** y elegir email y contraseña. Los datos quedan guardados en la nube: entrando con la misma cuenta se ven iguales en la computadora y en el celular, y todos los días se hace una copia de seguridad. La cuenta arranca con datos de ejemplo; para empezar con los reales: *Configuración → Empezar con mis datos reales*.
 
 Tiempo estimado: 20 a 30 minutos. Conviene mostrarlo primero en la computadora y después en el celular. El sistema arranca con **datos de ejemplo** (clientes y montos inventados) para que se entienda sin cargar nada.
 
@@ -31,6 +31,5 @@ Tiempo estimado: 20 a 30 minutos. Conviene mostrarlo primero en la computadora y
 
 Los datos del estudio (cuentas, saldos, clientes, abonos, gastos y deudas) y las preferencias (alertas, dólar, inflación, mensaje de WhatsApp, categorías) los carga y los configura ella desde el sistema. No los pedimos: son privados del estudio.
 
-1. **Email para entrar al sistema**: para crearle el usuario en la nube.
-2. **Avisos fuera de la app**: ¿quiere que le lleguen al email o al celular cuando algo pasa a rojo?
-3. **Su opinión después de la demo**: qué le resultó confuso, qué le falta y qué le sobra.
+1. **Avisos fuera de la app**: ¿quiere que le lleguen al email o al celular cuando algo pasa a rojo?
+2. **Su opinión después de la demo**: qué le resultó confuso, qué le falta y qué le sobra.

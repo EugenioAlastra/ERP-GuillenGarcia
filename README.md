@@ -26,9 +26,9 @@ Sistema web para manejar las finanzas del estudio contable. Funciona en computad
 app/                 Aplicación web (React + TypeScript + Vite + Tailwind)
   src/lib/engine.ts  Motor de cálculo: saldos, vencimientos, deudas, proyección
   src/lib/types.ts   Modelo de datos
-  src/lib/cloud.ts   Sincronización con Supabase + copia diaria
+  src/lib/cloud.ts   Sincronización con la nube + copia diaria
   src/pages/         Pantallas
-supabase/schema.sql  Tablas y seguridad para la nube
+  netlify/functions/api.mts  Nube: cuentas, datos y copias (Netlify Blobs)
 netlify.toml         Publicación en Netlify
 ```
 
@@ -40,15 +40,16 @@ cd app && npm install && npm run dev
 
 Sin configurar la nube, los datos se guardan en el navegador. Arranca con **datos de ejemplo** para mostrar el sistema, y desde *Configuración → Empezar con mis datos reales* se borran.
 
-## Activar la nube (datos guardados + copia de seguridad automática)
+## La nube (datos guardados + copia de seguridad automática)
 
-1. Crear un proyecto en [Supabase](https://supabase.com).
-2. En *SQL Editor*, ejecutar `supabase/schema.sql`.
-3. En *Authentication → Providers → Email*, dejar habilitado el registro. Para la demo, cualquiera puede crearse una cuenta con su email y cada cuenta ve solo sus datos.
-4. Configurar las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`, en `app/.env.local` o en el hosting.
+La nube está dentro del mismo sitio de Netlify, sin servicios externos y sin costo en el plan gratuito:
 
-Con la nube activa, la app pide usuario y contraseña, sincroniza sola entre la PC y el celular y guarda una copia por día, que se puede restaurar desde *Configuración*.
+- `app/netlify/functions/api.mts` maneja las cuentas (email y contraseña cifrada), los datos de cada cuenta y una copia de seguridad por día (se guardan las últimas 60).
+- Todo se guarda en **Netlify Blobs**, privado del sitio. Cada cuenta ve solo sus datos.
+- Se activa con `VITE_CLOUD=netlify`, que ya está en `netlify.toml`. En la computadora (`npm run dev`) la app funciona en modo local.
+
+Con la nube activa, la app pide email y contraseña, sincroniza sola entre la PC y el celular y las copias se pueden restaurar desde *Configuración*. Por ahora cualquiera puede crearse una cuenta; después de aprobar la demo se puede cerrar el registro.
 
 ## Publicar
 
-El archivo `netlify.toml` ya está listo: se conecta el repositorio en Netlify, se cargan las dos variables de entorno y queda publicado.
+El archivo `netlify.toml` ya está listo: se conecta el repositorio en Netlify y queda publicado, con la nube incluida.

@@ -6,7 +6,7 @@ import { ModalHost } from './components/forms'
 import { Button, Field, Input, Toasts } from './components/ui'
 import { useRoute } from './router'
 import { upgrade, useStore } from './store'
-import { cloudEnabled, getSession, loadCloud, saveCloud, signIn, signUp, supabase } from './lib/cloud'
+import { cloudEnabled, getSession, loadCloud, onAuthChange, saveCloud, signIn, signUp } from './lib/cloud'
 import { fetchUsdRates } from './lib/dolar'
 import { notifyAlerts } from './lib/notify'
 import { Inicio } from './pages/Inicio'
@@ -53,8 +53,10 @@ export default function App() {
   useEffect(() => {
     if (!cloudEnabled) return
     getSession().then((s) => setAuth(s ? 'ready' : 'login'))
-    const sub = supabase!.auth.onAuthStateChange((_e, s) => setAuth(s ? 'ready' : 'login'))
-    return () => sub.data.subscription.unsubscribe()
+    const off = onAuthChange((s) => setAuth(s ? 'ready' : 'login'))
+    return () => {
+      off()
+    }
   }, [])
 
   // Sincronización
@@ -65,11 +67,11 @@ export default function App() {
     ;(async () => {
       try {
         // Si en este dispositivo había datos de otra cuenta, no se mezclan
-        const uid = (await getSession())?.user.id ?? ''
-        if (localStorage.getItem('erp-user') !== uid) {
-          useStore.getState().loadDemo()
-          localStorage.setItem('erp-user', uid)
-        }
+        const uid = (await getSession())?.id ?? ''
+        // (si nunca hubo una cuenta acá, lo cargado en este navegador se sube a la cuenta nueva)
+        const prevUser = localStorage.getItem('erp-user')
+        if (prevUser && prevUser !== uid) useStore.getState().loadDemo()
+        localStorage.setItem('erp-user', uid)
         const remote = await loadCloud()
         const local = useStore.getState().data
         if (remote && (local.isDemo || remote.data.updatedAt > local.updatedAt)) useStore.getState().replaceAll(upgrade(remote.data))

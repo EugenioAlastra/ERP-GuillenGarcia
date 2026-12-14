@@ -1,79 +1,78 @@
-// Sincronización con la nube (Supabase) + copia de seguridad diaria automática.
-// Si no hay credenciales configuradas, la app funciona en modo local (navegador).
-import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
+// Sincronización con la nube (Netlify: funciones + Blobs) y copia de seguridad diaria automática.
+// Se activa en el sitio publicado (VITE_CLOUD=netlify en netlify.toml). Si no, la app funciona en modo local.
 import type { AppData } from './types'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+export const cloudEnabled = import.meta.env.VITE_CLOUD === 'netlify'
 
-export const cloudEnabled = Boolean(url && key)
-export const supabase: SupabaseClient | null = cloudEnabled ? createClient(url!, key!) : null
+export type Session = { id: string; email: string }
+
+const TOKEN_KEY = 'erp-token'
+const listeners = new Set<(s: Session | null) => void>()
+const emit = (s: Session | null) => listeners.forEach((l) => l(s))
+
+export const onAuthChange = (cb: (s: Session | null) => void) => {
+  listeners.add(cb)
+  return () => listeners.delete(cb)
+}
+
+const api = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
+  const token = localStorage.getItem(TOKEN_KEY)
+  const res = await fetch(`/api/${path}`, {
+    ...init,
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...init.headers },
+  })
+  const body = await res.json().catch(() => ({}))
+  if (res.status === 401 && token && !path.startsWith('login')) {
+    localStorage.removeItem(TOKEN_KEY)
+    emit(null)
+  }
+  if (!res.ok) throw new Error(body?.error ?? 'No se pudo conectar con la nube')
+  return body as T
+}
 
 export const getSession = async (): Promise<Session | null> => {
-  if (!supabase) return null
-  const { data } = await supabase.auth.getSession()
-  return data.session
-}
-
-export const signIn = async (email: string, password: string) => {
-  if (!supabase) throw new Error('Nube no configurada')
-  const { error } = await supabase.auth.signInWithPassword({ email, password })
-  if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Email o contraseña incorrectos' : error.message)
-}
-
-export const signUp = async (email: string, password: string) => {
-  if (!supabase) throw new Error('Nube no configurada')
-  const { data, error } = await supabase.auth.signUp({ email, password })
-  if (error) throw new Error(error.message.includes('already') ? 'Ese email ya tiene cuenta: ingresá con tu contraseña' : error.message.includes('Password') ? 'La contraseña debe tener al menos 6 caracteres' : error.message)
-  return { needsConfirmation: !data.session }
-}
-
-export const signOut = async () => {
-  await supabase?.auth.signOut()
-}
-
-export const loadCloud = async (): Promise<{ data: AppData; updated_at: string } | null> => {
-  if (!supabase) return null
-  const { data, error } = await supabase.from('erp_state').select('data, updated_at').maybeSingle()
-  if (error) throw error
-  return data as { data: AppData; updated_at: string } | null
-}
-
-let lastBackupDay = ''
-
-export const saveCloud = async (state: AppData) => {
-  if (!supabase) return
-  const session = await getSession()
-  if (!session) return
-  const user_id = session.user.id
-  const { error } = await supabase
-    .from('erp_state')
-    .upsert({ user_id, data: state, updated_at: new Date().toISOString() })
-  if (error) throw error
-  // Copia de seguridad: una por día
-  const day = new Date().toISOString().slice(0, 10)
-  if (lastBackupDay !== day) {
-    const { count } = await supabase
-      .from('erp_backups')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', `${day}T00:00:00Z`)
-    if (!count) await supabase.from('erp_backups').insert({ user_id, data: state })
-    lastBackupDay = day
+  if (!cloudEnabled || !localStorage.getItem(TOKEN_KEY)) return null
+  try {
+    return await api<Session>('me')
+  } catch {
+    return null
   }
 }
 
-export const listBackups = async () => {
-  if (!supabase) return []
-  const { data } = await supabase
-    .from('erp_backups')
-    .select('id, created_at')
-    .order('created_at', { ascending: false })
-    .limit(60)
-  return (data ?? []) as { id: number; created_at: string }[]
+const start = async (path: 'login' | 'signup', email: string, password: string) => {
+  const r = await api<{ token: string }>(path, { method: 'POST', body: JSON.stringify({ email, password }) })
+  localStorage.setItem(TOKEN_KEY, r.token)
+  emit(await getSession())
 }
 
-export const getBackup = async (id: number) => {
-  if (!supabase) return null
-  const { data } = await supabase.from('erp_backups').select('data').eq('id', id).single()
-  return (data?.data ?? null) as AppData | null
+export const signIn = (email: string, password: string) => start('login', email, password)
+
+export const signUp = async (email: string, password: string) => {
+  await start('signup', email, password)
+  return { needsConfirmation: false }
+}
+
+export const signOut = async () => {
+  localStorage.removeItem(TOKEN_KEY)
+  emit(null)
+}
+
+export const loadCloud = async (): Promise<{ data: AppData; updatedAt: string } | null> => {
+  if (!cloudEnabled) return null
+  return api<{ data: AppData; updatedAt: string } | null>('state')
+}
+
+export const saveCloud = async (state: AppData) => {
+  if (!cloudEnabled || !localStorage.getItem(TOKEN_KEY)) return
+  await api('state', { method: 'PUT', body: JSON.stringify({ data: state }) })
+}
+
+export const listBackups = async () => {
+  if (!cloudEnabled) return []
+  return api<{ id: string; created_at: string }[]>('backups').catch(() => [])
+}
+
+export const getBackup = async (id: string) => {
+  if (!cloudEnabled) return null
+  return api<AppData>(`backups/${id}`).catch(() => null)
 }

@@ -189,7 +189,7 @@ export const Config = () => {
 
 const CloudBackups = () => {
   const replaceAll = useStore((s) => s.replaceAll)
-  const [list, setList] = useState<{ id: number; created_at: string }[]>([])
+  const [list, setList] = useState<{ id: string; created_at: string }[]>([])
   useEffect(() => {
     listBackups().then(setList)
   }, [])
@@ -206,7 +206,7 @@ const CloudBackups = () => {
       <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 text-sm">
         {list.map((b) => (
           <li key={b.id} className="flex items-center justify-between px-3 py-2">
-            <span>{new Date(b.created_at).toLocaleString('es-AR')}</span>
+            <span>Copia del {new Date(b.created_at).toLocaleDateString('es-AR')}</span>
             <Button
               size="sm"
               variant="ghost"
